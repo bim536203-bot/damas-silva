@@ -61,7 +61,7 @@ dialog p{font-size:20px}
 #setup h1{letter-spacing:-1px}
 #setup .row{padding:0 14px;gap:12px}
 #setup .row svg{flex-shrink:0}
-</style>
+#profile span:before{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:var(--state,#ffaa44)}</style>
 <section id="setup"></section>
 <dialog id="invitation"></dialog><div id="toast" hidden role="status"></div><main hidden>
 <button id="toggle" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
@@ -126,7 +126,9 @@ const person=icon('<circle cx="14" cy="14" r="12"/><circle cx="14" cy="10" r="4"
 const safe=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const prefix='damas-silva-05-',keyProfile='ds4-profile';
 let me=null,peer=null,link=null,session=null,remote='',mine=1,ready=false,otherReady=false,chosen=-1,their=-1,online=false,stage='',noticeTimer,serial=0;
-try{me=JSON.parse(localStorage.getItem(keyProfile))}catch{}
+const guest=typeof location!=='undefined'&&new URLSearchParams(location.search).has('convidado');
+const profileStore=()=>guest?sessionStorage:localStorage;
+try{me=JSON.parse(profileStore().getItem(guest?'dsGuest':keyProfile))}catch{}
 const dialog=$('invitation');
 function notice(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('toast').hidden=true,3500)}
 function header(title,body,back=home){
@@ -138,7 +140,7 @@ function profile(next){
  $('save').onsubmit=e=>{
  e.preventDefault();const name=$('name').value.trim();if(!name)return notice('Digite seu nome');
  let id=me?.id||String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
- try{localStorage.setItem(keyProfile,JSON.stringify({id,name}))}catch{return notice('Ative o armazenamento neste navegador')}
+ try{profileStore().setItem(guest?'dsGuest':keyProfile,JSON.stringify({id,name}))}catch{return notice('Ative o armazenamento neste navegador')}
  me={name,id};connect();next();
  };
 }
@@ -206,7 +208,11 @@ function connect(){
  };
  ws.onclose=()=>{if(socket!==ws)return;peer.open=false;joined.clear();retry=setTimeout(connect,3000)};
 }
-function network(){connect()}
+function network(){connect();setInterval(()=>{
+const el=$('profile');if(!el||!me)return;
+el.style.setProperty('--state',peer?.open?'#40ef69':'#ffaa44');
+el.title=peer?.open?'Online':'Conectando…';
+},750)}
 setInterval(()=>{if(!me)return;if(Date.now()-last>42000){socket?.close();connect()}else frame('phoenix','heartbeat',{})},18000);
 setInterval(()=>{const now=Date.now();for(const c of links.values()){
  if(now-c.seen>90000){remove(c);c.emit('close');continue}
