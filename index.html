@@ -78,7 +78,7 @@ main{width:min(100%,540px,calc(74dvh - 58px))}
 #again{color:#ffda52}
 #again:disabled{opacity:.65}
 #againInfo:empty,#status:empty{display:none}
-#setup .themes{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,2.5vw,13px)}
+#setup .themes{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,2.5vw,13px)}
 #setup .themes i{width:min(22vw,10dvh,94px);border-radius:3px;box-shadow:0 0 0 1px #ffffff30}
 #setup .grid button{min-width:0;padding:8px 1px}
 #setup .grid .piece{width:min(66%,8.5dvh);margin:8px auto 15px}
@@ -90,12 +90,56 @@ main{width:min(100%,540px,calc(74dvh - 58px))}
 .playerFace strong{overflow-wrap:anywhere}
 #setup #start,#setup #continue{min-height:48px}
 @media(max-height:740px){#setup:has(.grid){padding:4px 0 12px}#setup:has(.grid) small{display:none}#setup:has(.grid) h1{font-size:26px}#setup .themes i{width:min(19vw,8dvh)}#setup .grid button{font-size:12px;padding:5px 1px}}
+#setup .pickTitle{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+#setup .pickTitle h2{font-size:clamp(14px,4.7vw,22px);white-space:nowrap;color:#ffda52}
+#setup .pickTitle .back{width:44px;height:48px;padding:6px}
+#setup .onlyPieces button{display:grid;place-items:center;min-height:min(25vw,15dvh,122px)}
+#setup .onlyPieces .piece{width:min(75%,10dvh);margin:0}
+#setup .onlyPieces+#continue{width:72px;padding:6px}
+#setup .themes i{display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);place-items:center;width:92%;margin:2px auto 9px;overflow:hidden}
+#setup .themes i .piece{width:84%;height:68%;aspect-ratio:auto;margin:0;border:0;box-shadow:0 2px 0 var(--side),0 3px 3px #0008,inset 0 1px 1px #fff9}
+#setup .themes i .piece:before{border-width:.7px}
+#setup .themes button{font-size:clamp(14px,4vw,17px);padding:6px 0 10px}
+#setup .themes+#start{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:2;box-shadow:0 4px 14px #000a}
+#setup .themes i{margin:2px auto}
+#setup .themes+#start{width:72px;padding:6px}
+#setup .pickTitle:has(+.themes) h2{font-size:clamp(13px,4.3vw,21px)}
+main:not([hidden]){
+ display:grid;grid-template-rows:1fr auto 1fr;align-items:center;
+ width:100%;max-width:none;padding:10px 14px;
+ min-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+main .playerFace{justify-self:start;max-width:calc(100vw - 104px);margin-left:calc(4px + env(safe-area-inset-left))}
+#above{align-self:start;margin-block:0}
+#below{align-self:end;margin-block:0}
+#board{justify-self:center;width:min(100%,512px,calc(74dvh - 86px));margin:16px 0}
+@media(orientation:landscape) and (max-height:600px){
+ main:not([hidden]){grid-template-columns:1fr auto 1fr;grid-template-rows:1fr 1fr}
+ #board{grid-area:1/2/3/3;width:min(78dvh,52vw);margin:0}
+ #above,#below{grid-column:1;max-width:calc(100% - 10px - env(safe-area-inset-left))}
+ #below{grid-row:2}
+}
+#above,#turnTop{grid-area:1/1}
+#below,#turnBottom{grid-area:3/1}
+#board{grid-area:2/1}
+main .playerFace{max-width:31vw}
+.playerFace strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.turnLabel{justify-self:center;pointer-events:none;font:bold clamp(15px,4.6vw,22px) Arial;text-shadow:0 2px 4px #000;white-space:nowrap}
+#turnTop{align-self:start;margin-top:clamp(13px,3.1dvh,32px)}
+#turnBottom{align-self:end;margin-bottom:clamp(33px,6.2dvh,60px)}
+@media(orientation:landscape) and (max-height:600px){
+ #board{grid-area:1/2/3/3}
+ #below{grid-area:2/1}
+ #turnTop{grid-area:1/1;align-self:end;margin:0 0 6px}
+ #turnBottom{grid-area:2/1;align-self:start;margin:6px 0 0}
+ .turnLabel{font-size:clamp(11px,2vw,15px)}
+}
 </style>
 <section id="setup"></section>
 <dialog id="invitation"></dialog><div id="toast" hidden role="status"></div><dialog id="undoBox"></dialog><dialog id="resultBox" aria-label="Fim da partida"></dialog><main hidden>
 <button id="toggle" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
-<nav hidden id="menu"><button id="restart">Reiniciar jogo</button><button id="undo">Voltar jogada</button><button id="exit">Sair do jogo</button></nav>
-<div class="playerFace" id="above"></div><div id="board"></div><div class="playerFace" id="below"></div><p id="status"></p>
+<nav hidden id="menu"><button id="restart">Reiniciar jogo</button><button id="undo" hidden>Voltar jogada</button><button id="exit">Sair do jogo</button></nav>
+<span class="turnLabel" id="turnTop" aria-live="polite"></span><span class="turnLabel" id="turnBottom" aria-live="polite"></span><div class="playerFace" id="above"></div><div id="board"></div><div class="playerFace" id="below"></div><p id="status"></p>
 </main><script>
 const $=id=>document.getElementById(id),dirs=[[-1,-1],[-1,1],[1,-1],[1,1]],at=(r,c)=>r>=0&&r<8&&c>=0&&c<8?r*8+c:-1;
 let b,t,sel,paths,chain,history,busy,ended,version=0,quiet,repeats;
@@ -104,7 +148,11 @@ function seq(a,f,p,taken=[],steps=[]){let js=jumps(a,f,p,taken);if(!js.length)re
 function legal(a,t){let caps=[],simple=[];a.forEach((p,f)=>{if(Math.sign(p)!==t)return;caps.push(...seq(a,f,p).map(s=>({from:f,...s})));for(let [dr,dc] of dirs){if(Math.abs(p)===1&&dr!==-t)continue;for(let k=1;k<8;k++){let q=at((f>>3)+dr*k,f%8+dc*k);if(q<0||a[q])break;simple.push({from:f,steps:[{to:q,cap:-1}],caps:[]});if(Math.abs(p)===1)break}}});return caps.length?caps.filter(m=>m.caps.length===Math.max(...caps.map(x=>x.caps.length))):simple}
 function apply(a,m){let n=a.slice(),p=n[m.from],to=m.steps.at(-1).to;n[m.from]=0;m.caps.forEach(c=>n[c]=0);n[to]=(p===1&&to<8||p===-1&&to>=56)?p*2:p;return n}
 function key(){return b.join(',')+':'+t}
-function render(msg){$('status').classList.toggle('finished',ended);$('board').replaceChildren();for(let i=0;i<64;i++){let el=document.createElement('button');el.className=((i>>3)+i%8)%2?'dark':'light';if(i===sel)el.classList.add('selected');if(paths.some(m=>m.steps[0].to===i))el.classList.add('target');if(b[i]){let p=document.createElement('div');p.className='piece';p.style.cssText=paint(b[i]>0?first:second);if(Math.abs(b[i])===2)p.textContent='♛';el.append(p)}if(online&&mine===-1)el.style.order=63-i;el.onclick=()=>click(i);el.ariaLabel='Casa '+(i+1);$('board').append(el)}$('status').textContent=msg||''}
+function render(msg){
+ const ownTurn=t===(online?mine:1);
+ $('turnTop').textContent=!ended&&!ownTurn?'VEZ DELE':'';
+ $('turnBottom').textContent=!ended&&ownTurn?'SUA VEZ!!':'';
+ $('status').classList.toggle('finished',ended);$('board').replaceChildren();for(let i=0;i<64;i++){let el=document.createElement('button');el.className=((i>>3)+i%8)%2?'dark':'light';if(i===sel)el.classList.add('selected');if(paths.some(m=>m.steps[0].to===i))el.classList.add('target');if(b[i]){let p=document.createElement('div');p.className='piece';p.style.cssText=paint(b[i]>0?first:second);if(Math.abs(b[i])===2)p.textContent='♛';el.append(p)}if(online&&mine===-1)el.style.order=63-i;el.onclick=()=>click(i);el.ariaLabel='Casa '+(i+1);$('board').append(el)}$('status').textContent=msg||''}
 let audio;function feedback(){navigator.vibrate?.(25);try{audio ||= new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=430;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.09);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.1)}catch(e){}}
 function snapshot(){return {b:b.slice(),t,quiet,repeats:{...repeats}}}
 function finish(p,caps){quiet=caps.length||Math.abs(p)===1?0:quiet+1;t=-t;sel=-1;paths=[];chain=[];let k=key();repeats[k]=(repeats[k]||0)+1;history.push(snapshot());if(!legal(b,t).length)return showResult(false);if(repeats[k]>=3||quiet>=40)return showResult(true);if(!duo&&t===-1){busy=true;render();let v=version;setTimeout(()=>{if(v===version)computer()},2000+Math.random()*1500)}else{busy=false;render()}}
@@ -167,11 +215,10 @@ $('undo').onclick=()=>requestAction(false);
 $('restart').onclick=()=>requestAction(true);
 function requestAction(restart){
  menuOpen(false);
- if(pendingUndo)return;
+ if(pendingUndo||(!restart&&!online))return;
  if(restart&&!duo)return pickAgain();
  if(!restart&&chain.length)return notice('Termine a sequência de capturas primeiro.');
  if(!restart&&history.length<2)return notice('Ainda não há jogadas para voltar.');
- if(!duo){restoreMove();if(t===-1&&history.length>1)restoreMove();return}
  if(!online)return askUndo('local',restart);
  if(!peer?.open)return notice('Aguarde a reconexão.');
  const id=crypto.randomUUID();
@@ -256,8 +303,8 @@ function showResult(draw){
  };
  resultBox.oncancel=e=>e.preventDefault();resultBox.showModal();
 }
-function reset(){window.scrollTo?.(0,0);clearUndo();drawPlayers();version++;b=Array.from({length:64},(_,i)=>((i>>3)+i%8)%2?(i<24?-1:i>=40?1:0):0);t=1;sel=-1;paths=[];chain=[];busy=ended=false;quiet=0;repeats={[key()]:1};history=[snapshot()];render()}
-function menuOpen(open){$('menu').hidden=!open;$('toggle').setAttribute('aria-expanded',open)}
+function reset(){$('undo').hidden=!online;window.scrollTo?.(0,0);clearUndo();drawPlayers();version++;b=Array.from({length:64},(_,i)=>((i>>3)+i%8)%2?(i<24?-1:i>=40?1:0):0);t=1;sel=-1;paths=[];chain=[];busy=ended=false;quiet=0;repeats={[key()]:1};history=[snapshot()];render()}
+function menuOpen(open){$('undo').hidden=!online;$('menu').hidden=!open;$('toggle').setAttribute('aria-expanded',open)}
 $('toggle').onclick=()=>menuOpen($('menu').hidden)
 document.addEventListener('click',e=>{if(!$('menu').hidden&&!e.target.closest('#toggle,#menu')){e.stopPropagation();menuOpen(false)}},true)
 document.onkeydown=e=>{if(e.key==='Escape')menuOpen(false)}
@@ -457,11 +504,11 @@ function wire(c,out){
  if(stage==='result'){rematchMessage(d);return}
  if(d.kind==='faceKey'||d.kind==='face'){faceMessage(c,d);return}
  if(d.kind==='color'&&stage!=='game'&&Number.isInteger(d.i)&&colors[d.i]){
- otherReady=false;their=d.i;if(chosen===their&&mine===-1){stage='colors';chosen=-1;ready=false;notice('Essa cor já foi escolhida. Selecione outra.');send({kind:'clear'})}
+ otherReady=false;their=d.i;refreshBoards();if(chosen===their&&mine===-1){stage='colors';chosen=-1;ready=false;notice('Essa cor já foi escolhida. Selecione outra.');send({kind:'clear'})}
  if(stage==='colors')colorScreen();return}
- if(d.kind==='clear'&&stage!=='game'){their=-1;otherReady=false;if(stage==='colors')colorScreen();return}
+ if(d.kind==='clear'&&stage!=='game'){their=-1;otherReady=false;refreshBoards();if(stage==='colors')colorScreen();return}
  if(d.kind==='ready'&&Number.isInteger(d.i)&&colors[d.i]&&stage!=='game'){
- their=d.i;otherReady=true;
+ their=d.i;otherReady=true;refreshBoards();
  if(chosen===their&&mine===-1){chosen=-1;ready=false;stage='colors';send({kind:'clear'});colorScreen();return}
  if(stage==='colors')colorScreen();launch();return}
  if(stage!=='game')return;
@@ -515,10 +562,17 @@ async function faceMessage(c,d){
  }catch{/* Keep the profile icon when the thumbnail is unavailable. */}
 }
 function begin(side){mine=side;session=link;session.faceKeys=exchangeFaces(session);stage='colors';duo=true;online=true;setup.className='';colorScreen()}
+function pickGrid(net){
+ const arrow=icon('<path d="M17 5L8 14l9 9"/>');
+ return '<div class="pickTitle"><button class="back" id="back" aria-label="Voltar">'+arrow+'</button><h2>ESCOLHA SUA TAMPA</h2></div><div class="grid onlyPieces">'+colors.map(([name],i)=>
+ '<button aria-label="'+name+'" '+(net?'data-color="'+i+'" aria-pressed="'+(chosen===i)+'" '+(their===i?'disabled':''):'data-choice="'+i+'"')+'><span class="piece" style="'+paint(i)+'"></span></button>').join('')+'</div>'+
+ (net?'<button id="continue" aria-label="Continuar" '+(chosen<0?'disabled':'')+'>'+icon('<path d="M5 14l6 6L24 6"/>')+'</button>':'')
+}
 function colorScreen(){
- header('Suas tampas','<p>Escolha a sua cor</p><div class="grid">'+colors.map(([name],i)=>'<button data-color="'+i+'" aria-pressed="'+(chosen===i)+'" '+(their===i?'disabled class="taken"':'')+'>'+(their===i?'<em>'+safe(remote)+'</em>':'')+'<span class="piece" style="'+paint(i)+'"></span>'+name+'</button>').join('')+'</div><button class="online" id="continue" '+(chosen<0?'disabled':'')+'>Continuar</button>');
+ setup.innerHTML=pickGrid(true);
+ $('back').onclick=home;
  setup.querySelectorAll('[data-color]').forEach(btn=>btn.onclick=()=>{chosen=+btn.dataset.color;send({kind:'color',i:chosen});colorScreen()});
- $('continue').onclick=()=>{stage='theme';step(3);$('start').textContent='Estou pronto';$('back').onclick=()=>{stage='colors';colorScreen()};
+ $('continue').onclick=()=>{stage='theme';step(3);$('back').onclick=()=>{stage='colors';colorScreen()};
  $('start').onclick=()=>{ready=true;stage='ready';send({kind:'ready',i:chosen});header('Tudo pronto','<p>Aguardando '+safe(remote)+'…</p>');launch()}};
 }
 function launch(){
@@ -538,12 +592,30 @@ function home(){
  $('robot').onclick=()=>{stage='robot';setup.className='';duo=false;step(0)};
  $('pair').onclick=()=>{stage='profile';setup.className='';if(me)searchPlayer();else{profile(searchPlayer);setup.insertAdjacentHTML('beforeend','<button id="local" class="sub">Jogar no mesmo aparelho</button>');$('local').onclick=()=>{stage='local';duo=true;step(1)}}};
 }
+function previewPieces(){
+ const top=online?their:second,bottom=online?chosen:first;
+ let html='';
+ for(let row=0;row<8;row++){
+ const color=row<3?top:bottom;
+ if((row===3||row===4)||!colors[color]||(row<3&&top===bottom))continue;
+ for(let col=1-row%2;col<8;col+=2){
+ html+='<span class="piece" style="grid-area:'+(row+1)+' / '+(col+1)+';'+paint(color)+'"></span>';
+ }
+ }
+ return html;
+}
+function refreshBoards(){
+ if(stage!=='theme')return;
+ const pieces=previewPieces();
+ setup.querySelectorAll('.themes i').forEach(board=>board.innerHTML=pieces);
+}
 function step(n){window.scrollTo?.(0,0);setup.className="";
  const titles=['Nível do robô',duo?'Tampas do jogador 1':'Suas tampas',duo?'Tampas do jogador 2':'Tampas do robô','Estilo do tabuleiro'];
  let html='<button class="back" id="back">‹ Voltar</button><h1>DAMAS SILVA</h1><div class="dots">'+titles.map((_,i)=>i===n?'●':'○').slice(+duo).join('')+'</div><h2>'+titles[n]+'</h2>';
  if(!n)html+=['Fácil','Médio','Difícil','Especialista'].map((label,i)=>'<button class="row level" data-choice="'+i+'"><span class="bars">'+[0,1,2,3].map(k=>'<i style="height:'+(6+k*5)+'px;'+(k<=i?'background:gold':'')+'"></i>').join('')+'</span>'+label+'</button>').join('');
- else if(n<3)html+='<p>'+(n===1?'Escolha a sua cor':(duo?'Jogador 1 escolheu ':'Você escolheu ')+colors[first][0].toLowerCase())+'</p><div class="grid">'+colors.map(([label],i)=>'<button data-choice="'+i+'" '+(n===2&&i===first?'disabled':'')+'><span class="piece" style="'+paint(i)+'"></span>'+(n===2&&i===first?'Em uso':label)+'</button>').join('')+'</div>';
- else html+='<div class="grid themes">'+themes.map(([label],i)=>'<button data-choice="'+i+'" aria-pressed="'+(i===theme)+'"><i style="'+tile(i)+'"></i>'+label+'</button>').join('')+'</div><button id="start">Iniciar partida</button>';
+ else if(n===1)html=pickGrid(false);
+ else if(n===2)html+='<p>'+(n===1?'Escolha a sua cor':(duo?'Jogador 1 escolheu ':'Você escolheu ')+colors[first][0].toLowerCase())+'</p><div class="grid">'+colors.map(([label],i)=>'<button data-choice="'+i+'" '+(n===2&&i===first?'disabled':'')+'><span class="piece" style="'+paint(i)+'"></span>'+(n===2&&i===first?'Em uso':label)+'</button>').join('')+'</div>';
+ else html='<div class="pickTitle"><button class="back" id="back" aria-label="Voltar">'+icon('<path d="M17 5L8 14l9 9"/>')+'</button><h2>ESCOLHA O TABULEIRO</h2></div><div class="grid themes">'+themes.map(([label],i)=>'<button aria-label="'+safe(label)+'" data-choice="'+i+'" aria-pressed="'+(i===theme)+'"><i aria-hidden="true" style="'+tile(i)+'">'+previewPieces()+'</i></button>').join('')+'</div><button id="start" aria-label="'+(online?'Estou pronto':'Iniciar partida')+'">'+icon('<path d="M5 14l6 6L24 6"/>')+'</button>';
  setup.innerHTML=html;
  $('back').onclick=()=>n===+duo?home():step(n-1);
  setup.querySelectorAll('[data-choice]').forEach(btn=>btn.onclick=()=>{
