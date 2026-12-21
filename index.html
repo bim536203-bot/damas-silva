@@ -79,7 +79,7 @@ function render(msg){$('status').classList.toggle('finished',ended);$('board').r
 let audio;function feedback(){navigator.vibrate?.(25);try{audio ||= new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=430;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.09);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.1)}catch(e){}}
 function snapshot(){return {b:b.slice(),quiet,repeats:{...repeats}}}
 function finish(p,caps){quiet=caps.length||Math.abs(p)===1?0:quiet+1;t=-t;sel=-1;paths=[];chain=[];let k=key();repeats[k]=(repeats[k]||0)+1;if(!legal(b,t).length){ended=true;busy=false;render(online?(t===mine?'Você perdeu!':'Você venceu!'):duo?(t===1?'Jogador 2 venceu!':'Jogador 1 venceu!'):(t===1?'Robô venceu!':'Você venceu!'));return}if(repeats[k]>=3||quiet>=40){ended=true;busy=false;render('Empate');return}if(!duo&&t===-1){busy=true;render();let v=version;setTimeout(()=>{if(v===version)computer()},2000+Math.random()*1500)}else{busy=false;history.push(snapshot());render()}}
-function click(i,received=false){if(online){if(received!==(t!==mine)||ended)return;if(!received)send({kind:"move",i})}if(busy||ended||(!duo&&t!==1))return;let matches=paths.filter(m=>m.steps[0].to===i);if(matches.length){let j=matches[0].steps[0],p=b[sel];b[sel]=0;b[i]=p;feedback();if(j.cap>=0)chain.push(j.cap);if(matches[0].steps.length>1){sel=i;paths=matches.map(m=>({...m,steps:m.steps.slice(1)}));render();return}chain.forEach(c=>b[c]=0);if((p===1&&i<8)||(p===-1&&i>=56))b[i]=2*p;finish(p,chain.slice());return}if(!chain.length&&b[i]*t>0){sel=i;paths=legal(b,t).filter(m=>m.from===i);render(paths.length?null:'Escolha uma peça com movimento permitido')}}
+function click(i,received=false){if(online){if(received!==(t!==mine)||ended)return;if(!received){if(!peer?.open)return notice('Reconectando…');send({kind:'move',i})}}if(busy||ended||(!duo&&t!==1))return;let matches=paths.filter(m=>m.steps[0].to===i);if(matches.length){let j=matches[0].steps[0],p=b[sel];b[sel]=0;b[i]=p;feedback();if(j.cap>=0)chain.push(j.cap);if(matches[0].steps.length>1){sel=i;paths=matches.map(m=>({...m,steps:m.steps.slice(1)}));render();return}chain.forEach(c=>b[c]=0);if((p===1&&i<8)||(p===-1&&i>=56))b[i]=2*p;finish(p,chain.slice());return}if(!chain.length&&b[i]*t>0){sel=i;paths=legal(b,t).filter(m=>m.from===i);render(paths.length?null:'Escolha uma peça com movimento permitido')}}
 function evalB(a){return a.reduce((s,p,i)=>s+(p<0?1:-1)*(Math.abs(p)===2?310:p===0?0:100+(p<0?i>>3:7-(i>>3))*3),0)}
 function search(a,t,d,alpha,beta){let ms=legal(a,t);if(!ms.length)return t===-1?-100000-d:100000+d;if(!d)return evalB(a);let best=t===-1?-Infinity:Infinity;for(let m of ms){let v=search(apply(a,m),-t,d-1,alpha,beta);if(t===-1){best=Math.max(best,v);alpha=Math.max(alpha,best)}else{best=Math.min(best,v);beta=Math.min(beta,best)}if(beta<=alpha)break}return best}
 async function computer(){const turn=version;let ms=legal(b,-1),d=level,m=ms[0];if(!d)m=ms[Math.floor(Math.random()*ms.length)];else{let best=-Infinity;for(let x of ms){let v=search(apply(b,x),1,d,-Infinity,Infinity);if(v>best){best=v;m=x}}}let p=b[m.from];
@@ -124,7 +124,7 @@ const tile=i=>'--dark:'+themes[i][1]+';--light:'+themes[i][2];
 const icon=d=>'<svg viewBox="0 0 28 28" aria-hidden="true">'+d+'</svg>';
 const person=icon('<circle cx="14" cy="14" r="12"/><circle cx="14" cy="10" r="4"/><path d="M6 23q1-12 16 0"/>');
 const safe=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const prefix='damas-silva-04-',keyProfile='ds4-profile';
+const prefix='damas-silva-05-',keyProfile='ds4-profile';
 let me=null,peer=null,link=null,session=null,remote='',mine=1,ready=false,otherReady=false,chosen=-1,their=-1,online=false,stage='',noticeTimer,serial=0;
 try{me=JSON.parse(localStorage.getItem(keyProfile))}catch{}
 const dialog=$('invitation');
@@ -142,19 +142,79 @@ function profile(next){
  me={name,id};connect();next();
  };
 }
-function connect(){
- if(!me||!window.Peer||peer&&!peer.destroyed&&!peer.disconnected)return;
- if(peer&&!peer.destroyed){try{peer.reconnect()}catch{}return}
- const p=peer=new Peer(prefix+me.id,{secure:true,debug:0});
- p.on('connection',c=>{if(c.peer.startsWith(prefix)&&/^\d{6}$/.test(c.peer.slice(prefix.length)))wire(c,false);else c.close()});
- p.on('disconnected',()=>{if(p===peer)setTimeout(connect,3500)});
- p.on('error',e=>{
- if(p!==peer)return;
- if(e.type==='unavailable-id')notice('ID já conectado. Feche a outra aba e tente novamente.');
- else if(e.type==='peer-unavailable'&&$('result'))$('result').textContent='ID não encontrado ou jogador offline.';
- else if(e.type!=='peer-unavailable')notice('Conexão online indisponível. Tente novamente.');
- });
+const api='https://fowgukvmtzldfhshevff.supabase.co',pub='sb_publishable_YXUT7_7VVKR8MAmYbl2FCA_j54dB235';
+const endpoint=api.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(pub)+'&vsn=1.0.0';
+const links=new Map(),topic=id=>'realtime:ds5-'+id;
+let socket=null,ref=0,last=0,retry=0;
+const joins=new Map(),joined=new Set();
+function frame(topic,event,payload){
+ if(socket?.readyState!==1)return;
+ const id=String(++ref);socket.send(JSON.stringify({topic,event,payload,ref:id}));return id
 }
+function join(room){
+ if(joined.has(room)||[...joins.values()].includes(room))return;
+ const id=frame(room,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false,key:''},postgres_changes:[],private:false}});
+ if(id)joins.set(id,room)
+}
+function transmit(c,data){
+ if(!joined.has(c.room))return;
+ frame(c.room,'broadcast',{type:'broadcast',event:'ds',payload:{from:me.id,to:c.id,sid:c.sid,...data}})
+}
+function channel(id,sid,out){
+ const handlers={},room=topic(out?id:me.id);
+ const c={id,sid,room,peer:prefix+id,out,open:true,rx:0,tx:0,pending:new Map(),seen:Date.now(),sent:0,
+ on(k,f){handlers[k]=f},
+ send(d){if(!c.open)return;c.pending.set(++c.tx,d);flush(c)},
+ close(){transmit(c,{bye:true});remove(c)},
+ emit(k,d){handlers[k]?.(d)}};
+ links.set(sid,c);if(out){join(room);queueMicrotask(()=>c.emit('open'))}else wire(c,false);return c
+}
+function remove(c){
+ if(!c.open)return;c.open=false;links.delete(c.sid);
+ if(c.out&&![...links.values()].some(x=>x.room===c.room)){frame(c.room,'phx_leave',{});joined.delete(c.room);for(const [id,r] of joins)if(r===c.room)joins.delete(id)}
+}
+function flush(c){
+ if(!joined.has(c.room)||!c.pending.size)return;
+ const [seq,d]=c.pending.entries().next().value;
+ transmit(c,{seq,d});c.sent=Date.now()
+}
+function packet(room,p){
+ if(!p||p.to!==me.id||!/^\d{6}$/.test(p.from)||p.from===me.id||!/^[-a-f0-9]{36}$/.test(p.sid))return;
+ let c=links.get(p.sid);
+ if(!c&&p.seq===1&&p.d?.kind==='lookup'&&room===topic(me.id)&&links.size<16)c=channel(p.from,p.sid,false);
+ if(!c||c.room!==room||c.id!==p.from)return;
+ c.seen=Date.now();
+ if(p.bye){remove(c);c.emit('close');return}
+ if(p.ack){if(c.pending.delete(p.ack))flush(c);return}
+ if(!Number.isSafeInteger(p.seq)||p.seq<1||p.seq>c.rx+1)return;
+ transmit(c,{ack:p.seq});if(p.seq===c.rx+1){c.rx++;c.emit('data',p.d)}
+}
+function connect(){
+ if(!me||socket&&socket.readyState<2)return;
+ clearTimeout(retry);peer={open:false,connect:id=>channel(id.slice(prefix.length),crypto.randomUUID(),true)};
+ const ws=socket=new WebSocket(endpoint);last=Date.now();joins.clear();joined.clear();
+ ws.onopen=()=>{if(socket!==ws)return;join(topic(me.id));for(const c of links.values())join(c.room)};
+ ws.onmessage=e=>{
+ if(socket!==ws)return;last=Date.now();let m;try{m=JSON.parse(e.data)}catch{return}
+ if(m.event==='phx_reply'&&joins.has(m.ref)){
+ const room=joins.get(m.ref);joins.delete(m.ref);
+ if(m.payload.status!=='ok'){ws.close();return}
+ joined.add(room);if(room===topic(me.id))peer.open=true;
+ for(const c of links.values())if(c.room===room)flush(c);
+ }else if(m.event==='broadcast'&&m.payload?.event==='ds')packet(m.topic,m.payload.payload);
+ else if(m.event==='phx_error'||m.event==='phx_close'&&joined.has(m.topic))ws.close()
+ };
+ ws.onclose=()=>{if(socket!==ws)return;peer.open=false;joined.clear();retry=setTimeout(connect,3000)};
+}
+function network(){connect()}
+setInterval(()=>{if(!me)return;if(Date.now()-last>42000){socket?.close();connect()}else frame('phoenix','heartbeat',{})},18000);
+setInterval(()=>{const now=Date.now();for(const c of links.values()){
+ if(now-c.seen>90000){remove(c);c.emit('close');continue}
+ if(c.pending.size&&now-c.sent>1150)flush(c);
+ if(c===link&&now-(c.ping||0)>12000){transmit(c,{ping:true});c.ping=now}
+}},500);
+window.addEventListener('online',connect);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-last>35000)socket?.close();connect()}});
 function searchPlayer(){
  stage='search';connect();
  header('Dois jogadores','<label for="code">ID do jogador</label><input maxlength="6" inputmode="numeric" id="code" placeholder="000000"><div id="result" aria-live="polite"></div><button id="send" class="online" disabled>Enviar convite</button><button id="local" class="sub">Jogar no mesmo aparelho</button>');
@@ -170,8 +230,8 @@ function searchPlayer(){
  if(n!==serial||!$('code'))return;
  if(!peer?.open){if(tries)return setTimeout(()=>find(tries-1),400);$('result').textContent='Sem conexão. Confira a internet e digite o ID novamente.';return}
  const c=link=peer.connect(prefix+id,{reliable:true,serialization:'json'});wire(c,true);
- setTimeout(()=>{if(link===c&&$('send')?.disabled&&stage==='search'){drop();$('result').textContent='Jogador indisponível. Confira o ID e tente de novo.'}},14000);
- }find(15);
+ setTimeout(()=>{if(link===c&&$('send')?.disabled&&stage==='search'){drop();$('result').textContent='Peça ao jogador para abrir a V05 e ficar no menu inicial. Confira o ID.'}},14000);
+ }find(30);
  };
  $('send').onclick=()=>{if(!link?.open)return;stage='waiting';send({kind:'invite'});header('Convite enviado','<p>Aguardando '+safe(remote)+'…</p><button class="online" id="cancel">Cancelar</button>');$('cancel').onclick=home};
 }
@@ -193,11 +253,11 @@ function wire(c,out){
  who=d.name.trim().slice(0,22);c.send({kind:'found',name:me.name});return}
  if(!out&&d.kind==='invite'&&who&&!invited){
  invited=true;
- if(link||stage!=='home'){c.send({kind:'busy'});return}
+ if(link||!['home','search'].includes(stage)){c.send({kind:'busy'});return}
  remote=who;link=c;stage='invited';
- dialog.innerHTML=$('pair').querySelector('svg').outerHTML+'<h2>Convite para jogar</h2><p>'+safe(who)+' convidou você para jogar.</p><strong>ID '+c.peer.slice(prefix.length)+'</strong><button id="no">Recusar</button><button id="yes">Aceitar</button>';
+ dialog.innerHTML=($('pair')?.querySelector('svg').outerHTML||person)+'<h2>Convite para jogar</h2><p>'+safe(who)+' convidou você para jogar.</p><strong>ID '+c.peer.slice(prefix.length)+'</strong><button id="no">Recusar</button><button id="yes">Aceitar</button>';
  dialog.showModal();feedback();
- $('no').onclick=()=>{send({kind:'no'});link=null;stage='home';dialog.close();setTimeout(()=>c.close(),800)};
+ $('no').onclick=()=>{send({kind:'no'});link=null;dialog.close();home();setTimeout(()=>c.close(),800)};
  dialog.oncancel=e=>{e.preventDefault();$('no').click()};
  $('yes').onclick=()=>{dialog.close();send({kind:'yes'});begin(-1)};return
  }
@@ -230,17 +290,11 @@ function colorScreen(){
  $('start').onclick=()=>{ready=true;stage='ready';send({kind:'ready',i:chosen});header('Tudo pronto','<p>Aguardando '+safe(remote)+'…</p>');launch()}};
 }
 function launch(){
- if(!ready||!otherReady||chosen<0||their<0)return;
+ if(stage==='game'||!ready||!otherReady||chosen<0||their<0)return;
  if(chosen===their){if(mine===-1){ready=false;chosen=-1;stage='colors';colorScreen()}return}
  first=mine===1?chosen:their;second=mine===1?their:chosen;
  stage='game';setup.hidden=true;main.hidden=false;$('board').style.cssText=tile(theme);reset();
 }
-function network(){
- if(!window.Peer){let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=connect;s.onerror=()=>{if(me)notice('Modo online indisponível. Confira sua conexão.')};document.head.append(s)}else connect()
-}
-window.addEventListener('online',network);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)connect()});
-
 function home(){
  drop();stage='home';setup.className='landing';
  version++;menuOpen(false);main.hidden=true;setup.hidden=false;
