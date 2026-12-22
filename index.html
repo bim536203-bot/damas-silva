@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#420b08"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="logo.jpg"><title>Damas Silva</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#851c14,#260503);color:white;font:16px Arial;text-align:center;min-height:100dvh}main{max-width:540px;margin:auto;padding:18px 12px}h1{font-style:italic;margin:12px 0 0;text-shadow:0 3px 3px black}small{color:#ffd52a;font-weight:bold}#board{display:grid;grid-template-columns:repeat(8,1fr);border:4px solid #e9b526;border-radius:8px;box-shadow:0 0 0 5px #111,0 8px 15px #000;overflow:hidden;margin:20px 4px}button,select{font:inherit;color:white;background:linear-gradient(#444,#111);border:1px solid #b98b31;border-radius:8px;padding:10px}#board button{aspect-ratio:1/1.08;border:0;border-radius:0;padding:0;display:grid;place-items:center;position:relative;touch-action:manipulation}#board .light{background:linear-gradient(145deg,#fff,#e9e9e9)}#board .dark{background:linear-gradient(145deg,#666,#494949)}.piece{width:85%;height:65%;border-radius:50%;transform:translateY(-10%);background:radial-gradient(ellipse at 40% 20%,var(--hi),var(--mid) 75%);box-shadow:0 4px 0 var(--side),0 7px 0 var(--side),0 10px 5px #0008,inset 0 1px 2px white;border:1px solid var(--hi);display:grid;place-items:center;position:relative;color:white;font-size:24px}.piece:before{content:"";position:absolute;inset:10%;border-radius:50%;border:1px solid var(--hi)}.red{--hi:#ff8174;--mid:#ff0909;--side:#b90000}.yellow{--hi:#fff79a;--mid:#ffce00;--side:#b88a00}.selected{outline:3px solid #00cfff;outline-offset:-3px}.target:after{content:"";position:absolute;width:25%;aspect-ratio:1;border-radius:50%;background:#9aff32;box-shadow:0 0 8px #76ff00}#status{min-height:40px;font-weight:bold}.controls{display:flex;gap:6px}.controls button{flex:1}select{margin-top:12px}body{display:grid;place-items:center}main{width:min(100%,540px,75dvh);padding:0 10px}#board{margin:14px 4px}#toggle,#menu{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 10px);z-index:2}#toggle{background:none;border:none;width:46px;height:46px}#toggle i{display:block;background:white;height:3px;border-radius:4px;margin:5px 0}#menu{top:calc(env(safe-area-inset-top) + 59px);background:#231512;border:1px solid #bd913c;border-radius:13px;box-shadow:0 8px 25px #0008;overflow:hidden}#menu button{display:block;width:100%;padding:16px 24px;background:none;border:0;border-radius:0;text-align:left}#menu button+button{border-top:1px solid #ffffff30}#menu button:active{background:#ffffff20}#status:not(.finished){display:none}[hidden]{display:none!important}
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#420b08"><link rel="manifest" href="manifest.json?v=89"><link rel="apple-touch-icon" href="crown-180.png"><link rel="icon" href="crown-192.png"><title>Damas Silva</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#851c14,#260503);color:white;font:16px Arial;text-align:center;min-height:100dvh}main{max-width:540px;margin:auto;padding:18px 12px}h1{font-style:italic;margin:12px 0 0;text-shadow:0 3px 3px black}small{color:#ffd52a;font-weight:bold}#board{display:grid;grid-template-columns:repeat(8,1fr);border:4px solid #e9b526;border-radius:8px;box-shadow:0 0 0 5px #111,0 8px 15px #000;overflow:hidden;margin:20px 4px}button,select{font:inherit;color:white;background:linear-gradient(#444,#111);border:1px solid #b98b31;border-radius:8px;padding:10px}#board button{aspect-ratio:1/1.08;border:0;border-radius:0;padding:0;display:grid;place-items:center;position:relative;touch-action:manipulation}#board .light{background:linear-gradient(145deg,#fff,#e9e9e9)}#board .dark{background:linear-gradient(145deg,#666,#494949)}.piece{width:85%;height:65%;border-radius:50%;transform:translateY(-10%);background:radial-gradient(ellipse at 40% 20%,var(--hi),var(--mid) 75%);box-shadow:0 4px 0 var(--side),0 7px 0 var(--side),0 10px 5px #0008,inset 0 1px 2px white;border:1px solid var(--hi);display:grid;place-items:center;position:relative;color:white;font-size:24px}.piece:before{content:"";position:absolute;inset:10%;border-radius:50%;border:1px solid var(--hi)}.red{--hi:#ff8174;--mid:#ff0909;--side:#b90000}.yellow{--hi:#fff79a;--mid:#ffce00;--side:#b88a00}.selected{outline:3px solid #00cfff;outline-offset:-3px}.target:after{content:"";position:absolute;width:25%;aspect-ratio:1;border-radius:50%;background:#9aff32;box-shadow:0 0 8px #76ff00}#status{min-height:40px;font-weight:bold}.controls{display:flex;gap:6px}.controls button{flex:1}select{margin-top:12px}body{display:grid;place-items:center}main{width:min(100%,540px,75dvh);padding:0 10px}#board{margin:14px 4px}#toggle,#menu{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 10px);z-index:2}#toggle{background:none;border:none;width:46px;height:46px}#toggle i{display:block;background:white;height:3px;border-radius:4px;margin:5px 0}#menu{top:calc(env(safe-area-inset-top) + 59px);background:#231512;border:1px solid #bd913c;border-radius:13px;box-shadow:0 8px 25px #0008;overflow:hidden}#menu button{display:block;width:100%;padding:16px 24px;background:none;border:0;border-radius:0;text-align:left}#menu button+button{border-top:1px solid #ffffff30}#menu button:active{background:#ffffff20}#status:not(.finished){display:none}[hidden]{display:none!important}
 body{background:radial-gradient(ellipse at 50% 7%,#94291d,#55130d 52%,#250503);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #setup{width:min(87vw,410px);margin:auto;padding:20px 0 30px;font-weight:bold}
 #setup button{font-weight:bold;cursor:pointer;box-shadow:0 5px 7px #0007;border-color:#dea821;border-radius:13px;background:linear-gradient(#423e3e,#100f10);text-shadow:0 2px 3px #000}
@@ -246,6 +246,25 @@ dialog button small{display:block;margin-top:7px;color:inherit;font-weight:400;l
 #board .piece{pointer-events:none}
 #board .piece[style*="translate:"]{will-change:translate}
 #menu{max-height:calc(100dvh - 80px - env(safe-area-inset-top));overflow-y:auto}
+.buddyPic,.buddyWrap{position:relative;display:grid;place-items:center;width:fit-content;overflow:visible}
+.buddyPic{width:52px;height:52px;flex:none;color:#ffd573}
+.buddyPic img.avatar,.buddyPic svg{height:100%;width:100%;object-fit:cover;border-radius:50%;margin:0}
+#buddyBox .buddyPic{margin:0 auto;width:74px;height:74px}
+#setup .buddyRow{display:flex;align-items:center;gap:16px;text-align:left;margin:12px auto;padding:10px 16px}
+.buddyRow b{margin-left:auto;color:#ffdf80}
+.buddyRow span,.found span{overflow-wrap:anywhere;min-width:0}
+#setup #buddyAdd,main #buddyAdd{position:absolute;right:-12px;bottom:-3px;z-index:3;width:30px;height:30px;min-height:0;padding:0;margin:0;display:grid;place-items:center;background:linear-gradient(#fff6b1,#e8a52b);border:1px solid #ffe692;border-radius:50%;color:#48070a;font:900 24px/1 Arial;text-shadow:none;box-shadow:0 2px 6px #1009}
+#buddyAdd:before{content:"";position:absolute;inset:-6px}
+#buddyBox h2{overflow-wrap:anywhere;font-size:21px}
+#buddyBox button{width:44%;margin:2%}
+#setup #friendsBtn,#setup #byId{display:block;width:100%;margin:16px auto}
+#setup .pairCrown{width:min(28vw,15dvh,126px);border-radius:25%;margin:0 auto;display:block}
+#setup #friendsBtn svg,#setup #byId svg{width:29px;height:29px;vertical-align:middle;margin-right:10px;color:#ffe08b}
+#setup #friendsBtn,#setup #byId,#setup .buddyRow,#buddyBox button,#setup #send{background:linear-gradient(#990b26,#380008 90%);border:2px solid #ffdb79;border-radius:40px;color:white;font-weight:bold;box-shadow:0 4px 10px #1009}
+#setup .found{flex-direction:column;border:0;background:none;box-shadow:none}
+#setup .found b{display:none}
+#setup .found .buddyPic,#buddyBox .buddyPic{width:84px;height:84px;border:2px solid #ffda75;border-radius:50%}
+#setup #byId svg,#setup #friendsBtn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 </style>
 <dialog id="settings" aria-labelledby="settingsTitle">
 <button id="closeSettings" aria-label="Fechar">×</button>
@@ -259,7 +278,7 @@ dialog button small{display:block;margin-top:7px;color:inherit;font-weight:400;l
 <button id="dragMode">Segurar e arrastar<small>Arraste a tampa até a casa desejada. Para capturar, passe sobre a pedra adversária.</small></button>
 </dialog>
 <section id="setup"></section>
-<dialog id="invitation"></dialog><div id="toast" hidden role="status"></div><dialog id="undoBox"></dialog><dialog id="resultBox" aria-label="Fim da partida"></dialog><main hidden>
+<dialog id="buddyBox"></dialog><dialog id="invitation"></dialog><div id="toast" hidden role="status"></div><dialog id="undoBox"></dialog><dialog id="resultBox" aria-label="Fim da partida"></dialog><main hidden>
 <button id="toggle" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button>
 <nav hidden id="menu"><button id="restart">Reiniciar jogo</button><button id="undo" hidden>Voltar jogada</button><button id="gameSettings">Configurações</button><button id="exit">Sair do jogo</button></nav>
 <span class="turnLabel" id="turnTop" aria-live="polite"></span><span class="turnLabel" id="turnBottom" aria-live="polite"></span><div class="playerFace" id="above"></div><div id="board"></div><div class="playerFace" id="below"></div><p id="status"></p>
@@ -707,9 +726,65 @@ setInterval(()=>{const now=Date.now();for(const c of links.values()){
 }},500);
 window.addEventListener('online',connect);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(Date.now()-last>35000)socket?.close();connect()}});
-function searchPlayer(){
+const buddyBox=$('buddyBox'),questions=[],asked=new Set();
+function askBuddy(text,photo,yes){
+ questions.push({text,photo,yes});nextBuddy()
+}
+function nextBuddy(){
+ if(buddyBox.open||!questions.length)return;
+ const q=questions.shift();
+ buddyBox.innerHTML='<div class="buddyPic">'+avatar(q.photo)+'</div><h2>'+safe(q.text)+'</h2><button id="buddyNo">Não</button><button id="buddyYes">Sim</button>';
+ const finish=ok=>{buddyBox.close();if(ok)q.yes();nextBuddy()};
+ buddyBox.oncancel=e=>{e.preventDefault();finish(false)};
+ $('buddyNo').onclick=()=>finish(false);$('buddyYes').onclick=()=>finish(true);
+ buddyBox.showModal()
+}
+const buddyKey=()=>'ds-friends-'+me.id;
+function buddies(){
+ try{return JSON.parse(profileStore().getItem(buddyKey())||'{}')}catch{return {}}
+}
+function remember(c){
+ if(!me||!c?.player||c.id===me.id)return false;
+ const list=buddies();
+ list[c.id]={id:c.id,name:c.player,photo:c.face||list[c.id]?.photo||''};
+ try{profileStore().setItem(buddyKey(),JSON.stringify(list))}
+ catch{notice('Sem espaço para salvar o amigo.');return false}
+ if(stage==='friends')showFriends();
+ if(link===c&&stage==='search')foundBuddy(c);
+ if(session===c&&stage==='game')drawPlayers();
+ return true
+}
+function addButton(c){
+ return c?.player&&!buddies()[c.id]?'<button class="buddyAdd" id="buddyAdd" aria-label="Adicionar como amigo">+</button>':''
+}
+function bindBuddy(c){
+ const btn=$('buddyAdd');if(!btn)return;
+ btn.onclick=()=>askBuddy('Adicionar '+c.player+' como amigo?',c.face,()=>{
+ if(remember(c)){
+ if(c.open)c.send({kind:'friendRequest'});
+ notice(c.player+' entrou na sua lista de amigos.')
+ }
+ })
+}
+function foundBuddy(c){
+ $('result').innerHTML='<div class="found"><div class="buddyPic">'+avatar(c.face)+addButton(c)+'</div><span>'+safe(c.player)+'</span><b>✓</b></div>';bindBuddy(c)
+}
+function pairMenu(){
+ drop();stage='pair';setup.className='';
+ header('Dois jogadores','<img class="pairCrown" src="crown-192.png" alt=""><button class="online" id="friendsBtn">'+icon('<circle cx="10" cy="10" r="5"/><path d="M1 25a9 9 0 0118 0ZM18 5a5 5 0 010 10m2 2q6 1 6 8h-4"/>')+' Amigos</button><button class="online" id="byId">'+icon('<circle cx="11" cy="11" r="8"/><path d="M17 17L26 26"/>')+' Pesquisar ID</button>');
+ $('friendsBtn').onclick=()=>me?showFriends():profile(showFriends);
+ $('byId').onclick=()=>{if(me)return searchPlayer();profile(searchPlayer);setup.insertAdjacentHTML('beforeend','<button id="local" class="sub">Jogar no mesmo aparelho</button>');$('local').onclick=()=>{stage='local';duo=true;step(1)}};
+}
+function showFriends(){
+ stage='friends';connect();
+ const list=Object.values(buddies()).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ header('Amigos',list.length?list.map(f=>'<button class="online buddyRow" id="friend'+f.id+'"><span class="buddyPic">'+avatar(f.photo)+'</span><span>'+safe(f.name)+'</span><b>›</b></button>').join(''):'<p>Adicione amigos pelo + na pesquisa de ID ou durante uma partida.</p>',pairMenu);
+ for(const f of list)$('friend'+f.id).onclick=()=>askBuddy('Deseja jogar com '+f.name+'?',f.photo,()=>{searchPlayer(f.id)})
+}
+
+function searchPlayer(autoId){
  stage='search';connect();
- header('Dois jogadores','<label for="code">ID do jogador</label><input maxlength="6" inputmode="numeric" id="code" placeholder="000000"><div id="result" aria-live="polite"></div><button id="send" class="online" disabled>Enviar convite</button><button id="local" class="sub">Jogar no mesmo aparelho</button>');
+ header('Pesquisar ID','<label for="code">ID do jogador</label><input maxlength="6" inputmode="numeric" id="code" placeholder="000000"><div id="result" aria-live="polite"></div><button id="send" class="online" disabled>Enviar convite</button><button id="local" class="sub">Jogar no mesmo aparelho</button>',pairMenu);
  $('local').onclick=()=>{drop();stage='local';duo=true;step(1)};
  $('code').oninput=()=>{
  drop();let id=$('code').value=$('code').value.replace(/\D/g,'').slice(0,6);
@@ -721,11 +796,12 @@ function searchPlayer(){
  function find(tries){
  if(n!==serial||!$('code'))return;
  if(!peer?.open){if(tries)return setTimeout(()=>find(tries-1),400);$('result').textContent='Sem conexão. Confira a internet e digite o ID novamente.';return}
- const c=link=peer.connect(prefix+id,{reliable:true,serialization:'json'});wire(c,true);
- setTimeout(()=>{if(link===c&&$('send')?.disabled&&stage==='search'){drop();$('result').textContent='Peça ao jogador para abrir a V06 e ficar no menu inicial. Confira o ID.'}},14000);
+ const c=link=peer.connect(prefix+id,{reliable:true,serialization:'json'});c.autoInvite=autoId===id;wire(c,true);
+ setTimeout(()=>{if(link===c&&$('send')?.disabled&&stage==='search'){drop();$('result').textContent='Peça ao jogador para abrir o jogo e ficar no menu inicial. Confira o ID.'}},14000);
  }find(30);
  };
  $('send').onclick=()=>{if(!link?.open)return;stage='waiting';send({kind:'invite'});header('Convite enviado','<p>Aguardando '+safe(remote)+'…</p><button class="online" id="cancel">Cancelar</button>');$('cancel').onclick=home};
+ if(autoId){$('code').value=autoId;$('code').oninput()}
 }
 function drop(){cancelDrag();clearUndo();if(resultBox.open)resultBox.close();
  serial++;let old=link;session=link=null;online=false;ready=otherReady=false;chosen=their=-1;
@@ -735,17 +811,25 @@ function send(data){if(link?.open)link.send(data)}
 function quit(msg){home();notice(msg)}
 function wire(c,out){
  let invited=false;
- c.on('open',()=>{if(out){if(c!==link)return c.close();c.send({kind:'lookup',name:me.name})}});
+ c.on('open',()=>{if(out){if(c!==link)return c.close();c.send({kind:'lookup',name:me.name,preview:true})}});
  c.on('close',()=>{if(link!==c)return;if(stage==='result'){if(dialog.open)dialog.close();againMe=againThem=false;$('againInfo').textContent=remote+' saiu da partida.';$('again').disabled=false;return}quit('O outro jogador saiu ou perdeu a conexão.')});
  c.on('error',()=>{if(link===c)quit('Não foi possível conectar ao jogador.')});
  let who='';
  c.on('data',d=>{
  if(!d||typeof d!=='object')return;
  if(!out&&d.kind==='lookup'&&!who&&typeof d.name==='string'){
- who=d.name.trim().slice(0,22);c.send({kind:'found',name:me.name});return}
+ who=c.player=d.name.trim().slice(0,22);c.send({kind:'found',name:me.name,preview:true});if(d.preview)c.faceKeys=exchangeFaces(c);return}
+ if(!c.player&&out&&stage==='search'&&link===c&&d.kind==='found'&&typeof d.name==='string'){
+ remote=c.player=d.name.slice(0,22);foundBuddy(c);$('send').disabled=false;
+ if(d.preview)c.faceKeys=exchangeFaces(c);
+ if(buddies()[c.id])remember(c);
+ if(c.autoInvite)$('send').onclick();return}
+ if(c.player&&d.kind==='friendRequest'&&!asked.has(c.id)&&!buddies()[c.id]){
+ asked.add(c.id);feedback();askBuddy(c.player+' quer ser seu amigo. Aceitar?',c.face,()=>remember(c));return}
+ if(c.player&&c.faceKeys&&(d.kind==='faceKey'||d.kind==='face')){faceMessage(c,d);return}
  if(!out&&d.kind==='invite'&&who&&!invited){
  invited=true;
- if(link||!['home','search'].includes(stage)){c.send({kind:'busy'});return}
+ if(link||!['home','search','friends','pair'].includes(stage)){c.send({kind:'busy'});return}
  remote=who;link=c;stage='invited';
  dialog.innerHTML=($('pair')?.querySelector('svg').outerHTML||person)+'<h2>Convite para jogar</h2><p>'+safe(who)+' convidou você para jogar.</p><strong>ID '+c.peer.slice(prefix.length)+'</strong><button id="no">Recusar</button><button id="yes">Aceitar</button>';
  dialog.showModal();feedback();
@@ -754,8 +838,7 @@ function wire(c,out){
  $('yes').onclick=()=>{dialog.close();send({kind:'yes'});begin(-1)};return
  }
  if(link!==c)return;
- if(out&&stage==='search'&&d.kind==='found'&&typeof d.name==='string'){
- remote=d.name.slice(0,22);$('result').innerHTML='<div class="found">'+person+safe(remote)+'<b>✓</b></div>';$('send').disabled=false;return}
+
  if(out&&stage==='waiting'){
  if(d.kind==='yes')begin(1);
  if(d.kind==='no'||d.kind==='busy')quit(d.kind==='no'?'Convite recusado.':'Jogador ocupado.');
@@ -786,6 +869,10 @@ function drawPlayers(){
  $(id).innerHTML='<div class="roundFace">'+face+'</div><strong style="color:'+ink+';text-shadow:0 1px 3px #000,0 0 5px #000">'+safe(name)+'</strong><span class="captures" id="'+id+'Count"></span>';
  };
  show('above',online?remote:duo?'Jogador 2':levels[depths.indexOf(level)],online?session?.face:null,!duo);
+ if(online&&session&&addButton(session)){
+ const face=$('above').querySelector('.roundFace');
+ face.outerHTML='<div class="buddyWrap">'+face.outerHTML+addButton(session)+'</div>';bindBuddy(session)
+ }
  show('below',me?.name||(duo?'Jogador 1':'Você'),me?.photo);
  if(b)updateCaptures();
 }
@@ -795,7 +882,7 @@ async function exchangeFaces(c){
  try{
  const keys=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
  const pub=await crypto.subtle.exportKey('raw',keys.publicKey);
- if(session===c)c.send({kind:'faceKey',value:pack(pub)});
+ if(c.open)c.send({kind:'faceKey',value:pack(pub)});
  return keys.privateKey
  }catch{return null}
 }
@@ -808,21 +895,21 @@ async function faceMessage(c,d){
  return subtle.deriveKey({name:'ECDH',public:publicKey},await c.faceKeys,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
  })();
  const key=await c.faceSecret;
- if(!me?.photo||session!==c)return;
+ if(!me?.photo||!c.open)return;
  const img=new Image();img.src=me.photo;await img.decode();
  const canvas=document.createElement('canvas');canvas.width=canvas.height=160;
  canvas.getContext('2d').drawImage(img,0,0,160,160);
  const bytes=unpack(canvas.toDataURL('image/jpeg',.82).split(',')[1]);
  const iv=crypto.getRandomValues(new Uint8Array(12));
  const data=await subtle.encrypt({name:'AES-GCM',iv},key,bytes);
- if(session===c)c.send({kind:'face',iv:pack(iv),value:pack(data)});
+ if(c.open)c.send({kind:'face',iv:pack(iv),value:pack(data)});
  }else if(d.kind==='face'&&c.faceSecret&&typeof d.value==='string'&&d.value.length<60000&&d.iv?.length===16){
  const data=await subtle.decrypt({name:'AES-GCM',iv:unpack(d.iv)},await c.faceSecret,unpack(d.value));
- if(session===c){c.face='data:image/jpeg;base64,'+pack(data);if(stage==='game')drawPlayers()}
+ if(c.open){c.face='data:image/jpeg;base64,'+pack(data);if(buddies()[c.id])remember(c);else if(link===c&&stage==='search')foundBuddy(c);else if(session===c&&stage==='game')drawPlayers()}
  }
  }catch{/* Keep the profile icon when the thumbnail is unavailable. */}
 }
-function begin(side){mine=side;session=link;session.faceKeys=exchangeFaces(session);stage='colors';duo=true;online=true;setup.className='';colorScreen()}
+function begin(side){mine=side;session=link;session.faceKeys??=exchangeFaces(session);stage='colors';duo=true;online=true;setup.className='';colorScreen()}
 function pickGrid(net){
  const arrow=icon('<path d="M17 5L8 14l9 9"/>');
  return '<div class="pickTitle"><button class="back" id="back" aria-label="Voltar">'+arrow+'</button><h2>ESCOLHA SUA TAMPA</h2></div><div class="grid onlyPieces">'+colors.map(([name],i)=>
@@ -851,7 +938,7 @@ function home(){
  $('gear').onclick=settingsPanel;
  $('profile').onclick=()=>{stage='profile';setup.className='';profile(home)};
  $('robot').onclick=()=>{stage='robot';setup.className='';duo=false;step(0)};
- $('pair').onclick=()=>{stage='profile';setup.className='';if(me)searchPlayer();else{profile(searchPlayer);setup.insertAdjacentHTML('beforeend','<button id="local" class="sub">Jogar no mesmo aparelho</button>');$('local').onclick=()=>{stage='local';duo=true;step(1)}}};
+ $('pair').onclick=pairMenu;
 }
 function previewPieces(){
  const top=online?their:second,bottom=online?chosen:first;
