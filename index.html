@@ -334,6 +334,7 @@ main.ice #toggle{background:linear-gradient(#17466a,#03132d)}
 main[data-intro]{pointer-events:none}
 main[data-intro] #board{opacity:var(--reveal,0);transform:translate3d(0,var(--lift,0px),0) scale(var(--size,1));will-change:opacity,transform}
 main[data-intro] :is(.playerFace,.turnLabel,#toggle){opacity:var(--hud,0)}
+#setup.landing #pendingPrize{position:absolute;bottom:5%;left:15%;width:70%;height:auto;padding:10px;background:#3b070a;color:#ffe190;border:1px solid #ffd581;border-radius:18px;font-size:16px;z-index:4}
 </style><div id="mistLayer" hidden aria-hidden="true"><i></i><i></i><i></i></div>
 <dialog id="settings" aria-labelledby="settingsTitle">
 <button id="closeSettings" aria-label="Fechar">×</button>
@@ -553,30 +554,52 @@ function syncWallet(round){
  }).catch(()=>{if(queue.size&&ticket===accountTicket)notice('Recompensa pendente de conexão.')})
 }
 function startPrizeRound(){
- prizeRound=!duo&&!online&&accountTicket&&me&&(level===4||level===5)?{player:me.id,game_id:crypto.randomUUID(),difficulty:level}:null
+ prizeRound=!duo&&!online&&(level===4||level===5)?{player:accountTicket?me?.id:null,game_id:crypto.randomUUID(),difficulty:level}:null
 }
 function grantPrize(draw,lost){
  const game=prizeRound;prizeRound=null;
- if(!game||game.player!==me?.id||!accountTicket||online||duo)return '';
+ if(!game||online||duo)return '';
  const award=draw?(game.difficulty===5?'expert_draw':''):lost?'':game.difficulty===5?'expert_win':'hard_win';
  if(!award)return '';
- return {game_id:game.game_id,award}
+ return {game_id:game.game_id,award,owner:game.player||(accountTicket&&me?.id)||null}
+}
+
+const rewardKey='ds824-unclaimed';
+let waiting=[];
+function saveWaiting(){try{profileStore().setItem(rewardKey,JSON.stringify(waiting))}catch{}}
+function pendingButton(){
+ const item=waiting.find(x=>!x.owner||x.owner===me?.id);
+ if(!item)return;
+ setup.insertAdjacentHTML('beforeend','<button id="pendingPrize">Coletar recompensa</button>');
+ $('pendingPrize').onclick=()=>rewardDialog(item)
 }
 let flying=false;
 function rewardDialog(prize){
+ if(!waiting.some(x=>x.game_id===prize.game_id)){waiting.push(prize);saveWaiting()}
  const blue=prize.award==='expert_win',pair=prize.award==='expert_draw';
  const title=pair?'Você empatou com o Especialista!':blue?'Você venceu o Especialista!':'Você venceu no Difícil!';
  const gem=blue?gemBlue:gemRed;
  resultBox.innerHTML='<section class="prizeCard"><h2>Parabéns!</h2><p>'+title+'</p><div class="bigPrize">'+gem.repeat(pair?2:1)+'</div><strong>'+(blue?'+1 diamante':pair?'+2 pepitas vermelhas':'+1 pepita vermelha')+'</strong><button id="collect">Coletar</button></section>';
  resultBox.oncancel=e=>e.preventDefault();resultBox.showModal();
  const button=$('collect');
+ if(!accountTicket||!me){
+ button.insertAdjacentHTML?.('afterend','<p>Entre ou crie uma conta para guardar o prêmio.</p>');
+ }
  button.onclick=async()=>{
- if(button.disabled||flying)return;
+ if(button.disabled||flying||!waiting.some(x=>x.game_id===prize.game_id))return;
+ if(!accountTicket||!me){
+ resultBox.close();home();
+ setup.className='';
+ profile(home);
+ return
+ }
+ if(prize.owner&&me.id!==prize.owner){resultBox.close();home();notice('Entre na conta que jogou a partida.');return}
  button.disabled=true;
  const pieces=Array.from(resultBox.querySelectorAll('.bigPrize svg'),el=>({el,r:el.getBoundingClientRect()}));
  flying=true;
+ syncWallet({game_id:prize.game_id,award:prize.award});
+ waiting=waiting.filter(x=>x.game_id!==prize.game_id);saveWaiting();
  home();setup.inert=true;
- syncWallet(prize);
  const dest=$('wallet').querySelector(blue?'svg:last-of-type':'svg:first-of-type');
  try{
  if(dest?.animate&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
@@ -789,6 +812,7 @@ function visibleUser(v){return cleanUser(v).trim()||'Jogador'}
 let me=null,peer=null,link=null,session=null,remote='',mine=1,ready=false,otherReady=false,chosen=-1,their=-1,online=false,stage='',noticeTimer,serial=0;
 const guest=typeof location!=='undefined'&&new URLSearchParams(location.search).has('convidado');
 const profileStore=()=>guest?sessionStorage:localStorage;
+try{waiting=JSON.parse(profileStore().getItem(rewardKey)||"[]").filter(x=>x?.game_id&&["expert_win","expert_draw","hard_win"].includes(x.award))}catch{}
 try{me=JSON.parse(profileStore().getItem(guest?'dsGuest':keyProfile));if(me)me.name=visibleUser(me.name)}catch{}
 const dialog=$('invitation');
 function notice(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('toast').hidden=true,3500)}
@@ -1286,7 +1310,7 @@ function home(){
  setup.innerHTML='<button class="row" id="robot" aria-label="Jogar contra robô"></button><button class="row" id="pair" aria-label="Dois jogadores">'+icon('<circle cx="10" cy="10" r="5"/><path d="M1 25a9 9 0 0118 0ZM18 5a5 5 0 010 10m2 2q6 1 6 8h-4"/>')+'</button>';
  setup.insertAdjacentHTML('afterbegin','<button id="profile" aria-label="Meu perfil">'+avatar(me?.photo)+(me?'<div>'+safe(me.name)+'<span>ID '+me.id+'</span></div>':'')+'</button>');
  setup.insertAdjacentHTML('beforeend','<button id="gear" aria-label="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.5 2.3.8 1.5 2 .6v3l-2.6.6-.9 1.9 1.2 2.1-2.9 2.5-2.1-1.3-1.7.6-.6 2H10l-.6-2.4-1.9-.8-2 1.2-2.8-2.8 1.3-2-.8-2L1 14v-4l2.4-.5.9-2-1.2-2 2.8-2.4L8 4.6l1.5-.5Z"/><circle cx="12" cy="12" r="4"/></svg></button>');
- setup.insertAdjacentHTML('beforeend',rewardBar());showWallet(ownGems(),true);syncWallet();
+ setup.insertAdjacentHTML('beforeend',rewardBar());showWallet(ownGems(),true);syncWallet();pendingButton();
  $('gear').onclick=settingsPanel;
  $('profile').onclick=()=>{stage='profile';setup.className='';profile(home)};
  $('robot').onclick=()=>{stage='robot';setup.className='';duo=false;step(0)};
