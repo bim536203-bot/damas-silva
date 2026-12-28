@@ -511,6 +511,9 @@ function think855(a){
  const capture=options[0]?.caps.length||0;
  return 1250+Math.min(1100,options.length*105+capture*160)+Math.random()*1050
 }
+function supportCount(a,r,c){
+ return [-1,1].filter(dc=>a[at(r-1,c+dc)]<0).length
+}
 function choose855(a,rank,visits,ply){
  const moves=legal(a,-1);
  if(moves.length<2)return moves[0];
@@ -524,7 +527,7 @@ function choose855(a,rank,visits,ply){
   const score=search(next,1,depth,-Infinity,Infinity);
   best=Math.max(best,score);
   const r=to>>3,c=to%8;
-  const support=[-1,1].filter(dc=>next[at(r-1,c+dc)]<0).length;
+  const support=supportCount(next,r,c);
   const center=1-Math.abs(c-3.5)/3.5;
   const style=plan.center*center+plan.support*support*.5+plan.wing*(c-3.5)/3.5;
   return {m,key,score,style,seen:visits[key+':1']||0}
@@ -532,6 +535,29 @@ function choose855(a,rank,visits,ply){
  // A forced win or loss retains the exact search ranking.
  const tolerance=Math.abs(best)>90000?0:margin;
  let pool=lines.filter(x=>best-x.score<=tolerance);
+ // Compare quiet development with voluntary exchanges, without overriding
+ // compulsory captures, promotion, forced results or a clear tactical edge.
+ if(!moves[0].caps.length && Math.abs(best)<90000){
+  const options=lines.filter(x=>best-x.score<=18);
+  for(const x of options){
+   const next=apply(a,x.m), replies=legal(next,1);
+   const to=x.m.steps[0].to;
+   x.quiet=!replies[0]?.caps.length;
+   x.promotes=a[x.m.from]===-1&&next[to]===-2;
+   if(x.quiet){
+    // Build connected groups and keep more than one diagonal available.
+    const row=to>>3,col=to%8;
+    const exits=[-1,1].filter(dc=>next[at(row+1,col+dc)]===0).length;
+    x.style+=.28*exits+.32*supportCount(next,row,col)
+   }
+  }
+  const safe=options.filter(x=>x.quiet&&!x.seen);
+  if(safe.length){
+   const top=Math.max(...safe.map(x=>x.score));
+   pool=options.filter(x=>(x.quiet&&!x.seen&&top-x.score<=margin)||
+    (x.promotes&&best-x.score<=margin))
+  }
+ }
  if(best>=0&&pool.some(x=>!x.seen))pool=pool.filter(x=>!x.seen);
  if(opening&&pool.some(x=>x.key!==prior))pool=pool.filter(x=>x.key!==prior);
  const temperature=opening?[15,11,8][rank]:[9,5,3][rank];
