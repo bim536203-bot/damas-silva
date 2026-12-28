@@ -448,7 +448,7 @@ main:not(.ice) #board{background:var(--frame) center/100% 100%;aspect-ratio:1;pa
 #setup #passwordPanel label{display:block;text-align:left;margin:12px 0 5px}
 #setup #passwordPanel input{font-size:17px}
 #setup #passwordPanel .online{margin-top:16px}
-#emailInfo{margin:16px auto 0;font-size:15px;color:#ffdc87}#address852{display:block;overflow-wrap:anywhere;color:#fff4dd;margin-top:4px}#passwordPanel p{overflow-wrap:anywhere}</style><div id="mistLayer" hidden aria-hidden="true"><i></i><i></i><i></i></div>
+#passwordPanel p{overflow-wrap:anywhere}</style><div id="mistLayer" hidden aria-hidden="true"><i></i><i></i><i></i></div>
 <dialog id="settings" aria-labelledby="settingsTitle">
 <button id="closeSettings" aria-label="Fechar">×</button>
 <h2 id="settingsTitle">Configurações</h2>
@@ -495,11 +495,58 @@ function render(msg){cancelDrag();
  $('status').classList.toggle('finished',ended);$('board').replaceChildren();for(let i=0;i<64;i++){let el=document.createElement('button');el.className=((i>>3)+i%8)%2?'dark':'light';if(!manual&&i===sel)el.classList.add('selected');if(!manual&&paths.some(m=>m.steps[0].to===i))el.classList.add('target');if(b[i]){let p=document.createElement('div');p.className='piece';p.style.cssText=paint(b[i]>0?first:second);if(expertMode())p.style.cssText+=';--expertCap:var(--expert'+(b[i]<0?2:first)+')';if(b[i]<0&&expertMode()){p.className+=b[i]===-2?' sapphire queen':' sapphire';p.setAttribute('aria-label',b[i]===-2?'Dama do Especialista':'Tampa do Especialista')}if(Math.abs(b[i])===2)p.textContent='♛';el.append(p)}if(online&&mine===-1)el.style.order=63-i;el.onclick=e=>{if(!manual||(e.detail===0&&!e.pointerType))click(i)};el.onpointerdown=e=>takePiece(e,i,el);el.onpointermove=moveFinger;el.onpointerup=dropPiece;el.onpointercancel=e=>{if(dragging?.pointer===e.pointerId)cancelDrag()};el.ariaLabel='Casa '+(i+1);$('board').append(el)}$('status').textContent=msg||''}
 let audio;function feedback(){navigator.vibrate?.(25);try{audio ||= new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=430;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.09);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.1)}catch(e){}}
 function snapshot(){return {b:b.slice(),t,quiet,repeats:{...repeats}}}
-function finish(p,caps){quiet=caps.length||Math.abs(p)===1?0:quiet+1;t=-t;sel=-1;paths=[];chain=[];let k=key();repeats[k]=(repeats[k]||0)+1;history.push(snapshot());if(!legal(b,t).length)return showResult(false);if(repeats[k]>=3||quiet>=40)return showResult(true);if(!duo&&t===-1){busy=true;render();let v=version;setTimeout(()=>{if(v===version)computer()},2000+Math.random()*1500)}else{busy=false;render()}}
+function finish(p,caps){quiet=caps.length||Math.abs(p)===1?0:quiet+1;t=-t;sel=-1;paths=[];chain=[];let k=key();repeats[k]=(repeats[k]||0)+1;history.push(snapshot());if(!legal(b,t).length)return showResult(false);if(repeats[k]>=3||quiet>=40)return showResult(true);if(!duo&&t===-1){busy=true;render();let v=version;setTimeout(()=>{if(v===version)computer()},think855(b))}else{busy=false;render()}}
 function click(i,received=false){if(pendingUndo&&!received)return;if(online){if(received!==(t!==mine)||ended)return;if(!received){if(!peer?.open)return notice('Reconectando…');send({kind:'move',i})}}if(busy||ended||(!duo&&t!==1))return;let matches=paths.filter(m=>m.steps[0].to===i);if(matches.length){let j=matches[0].steps[0],p=b[sel];b[sel]=0;b[i]=p;feedback();if(j.cap>=0)chain.push(j.cap);if(matches[0].steps.length>1){sel=i;paths=matches.map(m=>({...m,steps:m.steps.slice(1)}));render();return}chain.forEach(c=>b[c]=0);if((p===1&&i<8)||(p===-1&&i>=56))b[i]=2*p;finish(p,chain.slice());return}if(!chain.length&&b[i]*t>0){sel=i;paths=legal(b,t).filter(m=>m.from===i);render(paths.length?null:'Escolha uma peça com movimento permitido')}}
 function evalB(a){return a.reduce((s,p,i)=>s+(p<0?1:-1)*(Math.abs(p)===2?310:p===0?0:100+(p<0?i>>3:7-(i>>3))*3),0)}
 function search(a,t,d,alpha,beta){let ms=legal(a,t);if(!ms.length)return t===-1?-100000-d:100000+d;if(!d)return evalB(a);let best=t===-1?-Infinity:Infinity;for(let m of ms){let v=search(apply(a,m),-t,d-1,alpha,beta);if(t===-1){best=Math.max(best,v);alpha=Math.max(alpha,best)}else{best=Math.min(best,v);beta=Math.min(beta,best)}if(beta<=alpha)break}return best}
-async function computer(){const turn=version;let ms=legal(b,-1),d=searchDepth[levelIds.indexOf(level)],m=ms[0];{let best=-Infinity;for(let x of ms){let v=search(apply(b,x),1,d,-Infinity,Infinity);if(v>best){best=v;m=x}}}let p=b[m.from];
+// Prefer different plans in different games. Keep the search and legal moves unchanged.
+const previousReplies=new Map();
+let plan855;
+function startPlan855(){
+ return {center:Math.random()*1.6-.4,support:Math.random()*1.2,wing:Math.random()*1.2-.6};
+}
+function think855(a){
+ const options=legal(a,-1);
+ if(options.length===1)return 750+Math.random()*650;
+ const capture=options[0]?.caps.length||0;
+ return 1250+Math.min(1100,options.length*105+capture*160)+Math.random()*1050
+}
+function choose855(a,rank,visits,ply){
+ const moves=legal(a,-1);
+ if(moves.length<2)return moves[0];
+ const depth=searchDepth[rank],pos=rank+':'+a.join(','),prior=previousReplies.get(pos);
+ const opening=ply<=8&&a.filter(Boolean).length>=20;
+ const margin=opening?12:[9,6,3][rank];
+ const plan=plan855??=startPlan855();
+ let best=-Infinity;
+ const lines=moves.map(m=>{
+  const next=apply(a,m),key=next.join(','),to=m.steps.at(-1).to;
+  const score=search(next,1,depth,-Infinity,Infinity);
+  best=Math.max(best,score);
+  const r=to>>3,c=to%8;
+  const support=[-1,1].filter(dc=>next[at(r-1,c+dc)]<0).length;
+  const center=1-Math.abs(c-3.5)/3.5;
+  const style=plan.center*center+plan.support*support*.5+plan.wing*(c-3.5)/3.5;
+  return {m,key,score,style,seen:visits[key+':1']||0}
+ });
+ // A forced win or loss retains the exact search ranking.
+ const tolerance=Math.abs(best)>90000?0:margin;
+ let pool=lines.filter(x=>best-x.score<=tolerance);
+ if(best>=0&&pool.some(x=>!x.seen))pool=pool.filter(x=>!x.seen);
+ if(opening&&pool.some(x=>x.key!==prior))pool=pool.filter(x=>x.key!==prior);
+ const temperature=opening?[15,11,8][rank]:[9,5,3][rank];
+ let total=0;
+ for(const x of pool){
+  total+=Math.exp((x.score-best)/temperature+x.style)*(x.key===prior ? 0.3 : 1);
+  x.end=total
+ }
+ const draw=Math.random()*total;
+ const picked=pool.find(x=>draw<x.end)||pool.at(-1);
+ previousReplies.delete(pos);previousReplies.set(pos,picked.key);
+ if(previousReplies.size>160)previousReplies.delete(previousReplies.keys().next().value);
+ return picked.m
+}
+async function computer(){const turn=version,m=choose855(b,levelIds.indexOf(level),repeats,history.length);if(!m)return showResult(false);let p=b[m.from];
 const cells=$('board').children, origin=cells[m.from], piece=origin.firstElementChild;
 origin.style.zIndex='3';
 let x=0,y=0,previous=m.from;
@@ -769,7 +816,7 @@ function showResult(draw){
  };
  resultBox.oncancel=e=>e.preventDefault();resultBox.showModal();
 }
-function reset(){startPrizeRound();if(accountTicket&&me){syncWallet();sendGems(session,ownGems())}if(session)session.playback=null;$('undo').hidden=!online;window.scrollTo?.(0,0);clearUndo();drawPlayers();version++;b=Array.from({length:64},(_,i)=>((i>>3)+i%8)%2?(i<24?-1:i>=40?1:0):0);t=1;sel=-1;paths=[];chain=[];busy=ended=false;quiet=0;repeats={[key()]:1};history=[snapshot()];render()}
+function reset(){if(!duo&&!online)plan855=startPlan855();startPrizeRound();if(accountTicket&&me){syncWallet();sendGems(session,ownGems())}if(session)session.playback=null;$('undo').hidden=!online;window.scrollTo?.(0,0);clearUndo();drawPlayers();version++;b=Array.from({length:64},(_,i)=>((i>>3)+i%8)%2?(i<24?-1:i>=40?1:0):0);t=1;sel=-1;paths=[];chain=[];busy=ended=false;quiet=0;repeats={[key()]:1};history=[snapshot()];render()}
 function menuOpen(open){if(open)cancelDrag();$('undo').hidden=!online;$('menu').hidden=!open;$('toggle').setAttribute('aria-expanded',open)}
 $('toggle').onclick=()=>menuOpen($('menu').hidden)
 document.addEventListener('click',e=>{if(!$('menu').hidden&&!e.target.closest('#toggle,#menu')){e.stopPropagation();menuOpen(false)}},true)
@@ -961,11 +1008,11 @@ function avatar(photo){return photo?.startsWith('data:image/jpeg;base64,')?'<img
 const sessionKey=guest?'dsGuestSession812':'dsSession812';
 let accountTicket='';
 try{accountTicket=profileStore().getItem(sessionKey)||''}catch{}
-const errors812={badname:'Confira o nome de exibição.',taken:'Esse nome de usuário já está em uso.',invalid:'Confira o e-mail, ID ou nome e a senha.',expired:'Entre novamente na sua conta.',limit:'Muitas tentativas. Aguarde 5 minutos.',photo:'Escolha outra foto.',input:'Use um nome e uma senha de pelo menos 8 caracteres.'};
+const errors812={badname:'Confira o nome de exibição.',taken:'Esse nome de usuário já está em uso.',invalid:'Confira o ID ou nome e a senha.',expired:'Entre novamente na sua conta.',limit:'Muitas tentativas. Aguarde 5 minutos.',photo:'Escolha outra foto.',input:'Use um nome e uma senha de pelo menos 8 caracteres.'};
 async function accountCall(op,data={}){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
  try{
- const r=await fetch(api+'/rest/v1/rpc/'+(op==='login'?'damas_login_v852':op==='photo'?'damas_profile_v850':op==='wallet'?'damas_wallet_v813':'damas_account_v812'),{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},cache:'no-store',signal:ctrl.signal,body:JSON.stringify(op==='login'||op==='wallet'||op==='photo'?data:{op,...data})});
+ const r=await fetch(api+'/rest/v1/rpc/'+(op==='password'?'damas_password_v853':op==='login'?'damas_login_v852':op==='photo'?'damas_profile_v850':op==='wallet'?'damas_wallet_v813':'damas_account_v812'),{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},cache:'no-store',signal:ctrl.signal,body:JSON.stringify(op==='password'||op==='login'||op==='wallet'||op==='photo'?data:{op,...data})});
  if(!r.ok)throw Error();
  return await r.json()
  }finally{clearTimeout(timer)}
@@ -1006,94 +1053,42 @@ function profile(next){
  $('register').onclick=()=>accountForm(next,'create')
 }
 function setupPassword(){
- const btn=$('changePassword'),dialog=$('editProfile'),panel=$('passwordPanel'),ticket=accountTicket;
- let registered=false,busy=false;
- const errors={used:'Este e-mail já está vinculado a uma conta.',expired:'Entre novamente na conta.',unavailable:'Envio indisponível. Tente mais tarde.',invalid:'Confira o código de seis dígitos.',stale:'Código vencido ou bloqueado. Solicite outro.',weak:'Use no mínimo 8 caracteres e no máximo 72 bytes.',password:'Senha atual incorreta.',address:'Confira o e-mail.',slow:'Aguarde um minuto para enviar outro código.',limit:'Limite de tentativas. Tente em uma hora.'};
- function view(content){
- panel.innerHTML='<h2>Trocar senha</h2>'+content+'<p role="status" id="pwStatus"></p><button class="sub" type="button" id="pwBack">Voltar à edição</button>';
- $('pwBack').onclick=()=>{if(busy)return;panel.innerHTML='';panel.hidden=true;$('editFields').hidden=false;btn.focus()};
- dialog.scrollTop=0
- }
- async function call(action,args,done){
- if(busy)return;
- busy=true;const controls=panel.querySelectorAll('button,input');controls.forEach(el=>el.disabled=true);
- $('pwStatus').textContent=action==='send'?'Enviando…':'Verificando…';
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);
- try{
- const res=await fetch(api+'/functions/v1/damas-password',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({ticket,action,...args}),signal:ctrl.signal});
- if(!res.ok)throw Error();
- const data=await res.json();
- if(ticket!==accountTicket||$('passwordPanel')!==panel||!dialog.open)return;
- if(action==='status'&&data.ready===false)$('pwStatus').textContent='O envio de códigos por e-mail ainda não está disponível.';
- else if(data.error)$('pwStatus').textContent=errors[data.error]||errors.unavailable;
- else if(action==='status'?typeof data.registered==='boolean':data.ok===true)done(data);
- else throw Error()
- }catch{if($('passwordPanel')===panel&&$('pwStatus'))$('pwStatus').textContent=errors.unavailable}
- finally{clearTimeout(timer);busy=false;controls.forEach(el=>el.disabled=false)}
- }
- const input=(id,label,type,props)=>'<label for="'+id+'">'+label+'</label><input required id="'+id+'" type="'+type+'" '+props+'>';
- function request(){
- view('<form id="mailForm">'+(registered?'<p>O código será enviado ao e-mail cadastrado.</p>':'<p>Confirme sua senha atual para vincular o primeiro e-mail.</p>'+input('mail851','E-mail','email','autocomplete="email" maxlength="254"')+input('current851','Senha atual','password','autocomplete="current-password"'))+'<button class="online">Enviar código</button></form>');
- $('mailForm').onsubmit=e=>{e.preventDefault();call('send',registered?{}:{email:$('mail851').value.trim(),current:$('current851').value},verify)}
- }
- function verify(){
- view('<form id="codeForm"><p>Confira seu e-mail. O código vale por 10 minutos.</p>'+input('pin851','Código','text','inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code"')+input('pass851','Nova senha','password','minlength="8" autocomplete="new-password" placeholder="Mínimo de 8 caracteres"')+input('confirm851','Confirme a nova senha','password','autocomplete="new-password"')+'<button class="online">Alterar senha</button><button class="sub" type="button" id="again851">Pedir outro código</button></form>');
- $('again851').onclick=request;
- $('codeForm').onsubmit=e=>{e.preventDefault();const password=$('pass851').value;
- if(password!==$('confirm851').value){$('pwStatus').textContent='As senhas não coincidem.';return}
- call('change',{code:$('pin851').value,password},()=>{refreshEmail();view('<p>Senha alterada. Entre novamente nos outros aparelhos.</p>')})}
- }
-
- const editMail=$('editEmail');
- function displayEmail(email){
- $('address852').textContent=email||'Não cadastrado';
- editMail.textContent=email?'Trocar e-mail':'Cadastrar e-mail'
- }
- async function refreshEmail(){
- try{
- const res=await fetch(api+'/functions/v1/damas-password',{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},body:JSON.stringify({ticket,action:'status'}),cache:'no-store'});
- const data=await res.json();
- if(!res.ok||typeof data.registered!=='boolean')throw Error();
- if(dialog===$('editProfile')&&ticket===accountTicket)displayEmail(data.email)
- }catch{if(dialog===$('editProfile'))$('address852').textContent='Consulta indisponível'}
- }
- $('pencil').onclick=()=>{dialog.showModal();refreshEmail()};
- function mailView(body){view(body);panel.querySelector('h2').textContent=registered?'Trocar e-mail':'Cadastrar e-mail'}
- function confirmMail(old,address){
- mailView('<form id="verifyMail"><p>Digite o código enviado para '+safe(address)+'. Ele vale por 10 minutos.</p>'+input('mailCode','Código','text','inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code"')+'<button class="online">Confirmar código</button></form>');
- $('verifyMail').onsubmit=e=>{e.preventDefault();call(old?'approve':'bind',{code:$('mailCode').value},()=>{
- if(old)return newAddress();
- displayEmail(address);mailView('<p>E-mail confirmado. Você já pode usá-lo para entrar.</p>')
- })}
- }
- function newAddress(){
- mailView('<form id="newMail">'+input('addressInput',registered?'Novo e-mail':'E-mail','email','autocomplete="email" maxlength="254"')+(registered?'':input('currentMailPw','Senha atual','password','autocomplete="current-password"'))+'<button class="online">Enviar código</button></form>');
- $('newMail').onsubmit=e=>{e.preventDefault();const email=$('addressInput').value.trim().toLowerCase();call('new',{email,current:registered?'':$('currentMailPw').value},()=>confirmMail(false,email))}
- }
- editMail.onclick=()=>{
+ const dialog=$('editProfile'),panel=$('passwordPanel'),ticket=accountTicket;
+ let busy=false;
+ dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+ $('changePassword').onclick=()=>{
  if(busy||$('save').querySelector('.online').disabled)return;
- $('editFields').hidden=true;panel.hidden=false;mailView('');
- call('status',{},data=>{
- registered=data.registered;
- if(!registered)return newAddress();
- mailView('<p>Para alterar o e-mail, confirme primeiro o código enviado ao endereço atual.</p><p>'+safe(data.email)+'</p><button id="sendOld" class="online">Enviar código</button>');
- $('sendOld').onclick=()=>call('old',{},()=>confirmMail(true,data.email))
- })
+ $('editFields').hidden=true;panel.hidden=false;
+ panel.innerHTML='<h2>Trocar senha</h2><form id="pwForm"><label for="newPw">Nova senha</label><input id="newPw" type="password" autocomplete="new-password" required minlength="8" placeholder="Mínimo de 8 caracteres"><label for="repeatPw">Confirme a nova senha</label><input id="repeatPw" type="password" autocomplete="new-password" required minlength="8"><p role="status" id="pwStatus"></p><button type="submit" class="online" id="pwSubmit">Confirmar</button></form><button class="sub" id="pwBack">Voltar à edição</button>';
+ dialog.scrollTop=0;
+ const status=$('pwStatus'),form=$('pwForm'),back=$('pwBack'),first=$('newPw'),second=$('repeatPw'),submit=$('pwSubmit');
+ back.onclick=()=>{if(!busy){panel.innerHTML='';panel.hidden=true;$('editFields').hidden=false;$('changePassword').focus()}};
+ form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const new_pw=first.value;
+ if(!new_pw.trim()||Array.from(new_pw).length<8||new TextEncoder().encode(new_pw).length>72){status.textContent='Use pelo menos 8 caracteres e no máximo 72 bytes.';return}
+ if(new_pw!==second.value){status.textContent='As senhas não coincidem.';return}
+ if(!ticket||ticket!==accountTicket){status.textContent='Entre novamente na conta.';return}
+ busy=submit.disabled=back.disabled=first.disabled=second.disabled=true;
+ status.textContent='Alterando senha…';
+ try{
+ const data=await accountCall('password',{ticket,new_pw});
+ if(data.ok){first.value=second.value='';form.hidden=true;panel.insertBefore(status,back);status.textContent='Senha alterada. Você continua conectado neste aparelho.'}
+ else status.textContent=data.error==='expired'?'Sessão expirada. Entre novamente.':'Confira a nova senha.'
+ }catch{status.textContent='Não foi possível confirmar a alteração. Confira sua conexão.'}
+ finally{busy=submit.disabled=back.disabled=first.disabled=second.disabled=false}
  };
- btn.onclick=()=>{if($('save').querySelector('.online').disabled)return;
- $('editFields').hidden=true;panel.hidden=false;view('');call('status',{},data=>{registered=data.registered;request()})};
- dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()})
+ }
 }
-
 function accountForm(next,op){
  const login=op==='login',edit=op==='photo',legacy=me;
  let photo=login?'':legacy?.photo||'';
  const picker='<input hidden type="file" id="photoFile" accept="image/*"><button type="button" id="photoBtn"></button>';
- const fields='<label for="name">'+(login?'E-mail, ID ou nome':'Nome de usuário')+'</label><input id="name" required maxlength="'+(login?254:22)+'" autocorrect="off" autocomplete="username" autocapitalize="none" spellcheck="false" value="'+safe(!login?legacy?.name||'':'')+'"><label for="password">'+(login?'Senha':'Criar senha')+'</label><input id="password" type="password" required minlength="8" placeholder="'+(login?'Senha':'Mínimo de 8 caracteres')+'" autocomplete="'+(login?'current-password':'new-password')+'">';
+ const fields='<label for="name">'+(login?'ID ou nome':'Nome de usuário')+'</label><input id="name" required maxlength="'+(login?254:22)+'" autocorrect="off" autocomplete="username" autocapitalize="none" spellcheck="false" value="'+safe(!login?legacy?.name||'':'')+'"><label for="password">'+(login?'Senha':'Criar senha')+'</label><input id="password" type="password" required minlength="8" placeholder="'+(login?'Senha':'Mínimo de 8 caracteres')+'" autocomplete="'+(login?'current-password':'new-password')+'">';
 
  const content='<form id="save">'+(login?'':picker)+(edit?fields.split('<label for="password">')[0].replace('Nome de usuário','Nome de exibição')+'<small>Você também pode entrar com seu ID.</small><p role="alert" id="editError"></p>':fields)+'<button class="online" type="submit">'+(login?'Entrar':edit?'Confirmar':'Salvar')+'</button></form>';
  if(edit){
- setup.innerHTML='<div id="profileTools"><button class="back" id="back">‹ Voltar</button><button id="pencil" aria-label="Editar perfil">'+icon('<path d="M5 19 19 5l4 4-14 14-5 1zM16 8l4 4"/>')+'</button><button id="signOut" class="sub" aria-label="Sair da conta">Sair</button></div><section id="profileView"><h2>Meu perfil</h2><div id="portrait">'+avatar(photo)+'</div><h3>'+safe(me.name)+'</h3><div>ID '+safe(String(me.id))+'</div><div id="profileBalance"></div></section><dialog id="editProfile" aria-label="Editar perfil"><div id="editFields"><h2>Editar perfil</h2>'+content+'<div id="emailInfo">E-mail<b id="address852">Consultando…</b></div><button class="sub" id="editEmail">Gerenciar e-mail</button><button class="sub" id="changePassword">Trocar senha</button><button class="sub" id="cancelProfile">Cancelar</button></div><div id="passwordPanel" hidden></div></dialog>';
+ setup.innerHTML='<div id="profileTools"><button class="back" id="back">‹ Voltar</button><button id="pencil" aria-label="Editar perfil">'+icon('<path d="M5 19 19 5l4 4-14 14-5 1zM16 8l4 4"/>')+'</button><button id="signOut" class="sub" aria-label="Sair da conta">Sair</button></div><section id="profileView"><h2>Meu perfil</h2><div id="portrait">'+avatar(photo)+'</div><h3>'+safe(me.name)+'</h3><div>ID '+safe(String(me.id))+'</div><div id="profileBalance"></div></section><dialog id="editProfile" aria-label="Editar perfil"><div id="editFields"><h2>Editar perfil</h2>'+content+'<button class="sub" id="changePassword">Trocar senha</button><button class="sub" id="cancelProfile">Cancelar</button></div><div id="passwordPanel" hidden></div></dialog>';
  $('back').onclick=next;$('pencil').onclick=()=>$('editProfile').showModal();
  $('cancelProfile').onclick=()=>$('editProfile').close();
  $('editProfile').onclose=()=>{if(stage==='profile'&&me===legacy)profile(next)};
@@ -1759,9 +1754,10 @@ function iceStart(){
  }
  iceFrame=requestAnimationFrame(frame)
 }
+let ready854;
 function step(n){const hardMode=!duo&&!online&&level===levelIds[1];window.scrollTo?.(0,0);setup.className="";
 
- if(n===1)return choose840((a,b)=>{
+ if(n===1)return choose840(ready854=(a,b)=>{
    if(online){
     chosen=a;rival838=b;ready=true;stage='ready';
     send({kind:'ready',i:chosen,other:b});header('Tudo pronto','<p>Aguardando '+safe(remote)+'…</p>');launch();return
@@ -1774,7 +1770,7 @@ function step(n){const hardMode=!duo&&!online&&level===levelIds[1];window.scroll
  let html;
  if(!n)html='<div class="levelArt" role="group" aria-label="Nível do robô"><button id="back" aria-label="Voltar"></button><div class="rankList">'+levels.map((label,i)=>'<button data-choice="'+i+'" aria-label="'+label+'">'+levelPortrait(i)+'<span>'+label+'</span><b aria-hidden="true">›</b></button>').join('')+'</div></div>';
  setup.innerHTML=html;
- $('back').onclick=home;
+ stage='robot';$('back').onclick=home;
  setup.querySelectorAll('[data-choice]').forEach(btn=>btn.onclick=()=>{
  const i=+btn.dataset.choice;if(!levels[i])return;level=levelIds[i];step(1)
  });
@@ -1786,6 +1782,50 @@ function step(n){const hardMode=!duo&&!online&&level===levelIds[1];window.scroll
  }
  function enterLocalBoard(){stage='game';setup.hidden=true;main.className=expertMode()?'ice':'';main.hidden=false;$('board').style.cssText=tile(theme);iceStart();reset()};
 }
-$('exit').onclick=home;home();network();restoreAccount();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('exit').onclick=home;home();
+function installAndroidBack(){
+ if(!(/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android'))return;
+ const nav=window.history;
+ if(!nav?.pushState)return;
+ // Native dialogs receive Android's cancel event before browser navigation.
+ function nested(d){
+  if(d.id==='styles'||d.id==='sizes'){
+   $(d.id==='styles'?'closeStyles':'closeSizes').onclick();return true
+  }
+  if(d.id==='editProfile'&&!$('passwordPanel').hidden){$('pwBack')?.onclick();return true}
+  return false
+ }
+ document.addEventListener('cancel',e=>{
+  if(e.target.tagName==='DIALOG'&&nested(e.target))e.preventDefault()
+ },true);
+ function back(){
+  const modal=document.querySelector('dialog[open]');
+  if(modal){
+   if(modal.requestClose)modal.requestClose();
+   else if(modal.dispatchEvent(new Event('cancel',{cancelable:true}))&&modal.open)modal.close();
+   return
+  }
+  if(!main.hidden){menuOpen($('menu').hidden);return}
+  if(stage==='expertIntro'){setup.className='';if(expertMode())step(1);else boards(ready854,[first,second]);return}
+  if(stage==='ready'&&online){
+   chosen=-1;ready=otherReady=false;send({kind:'pick845',i:-1});step(1);return
+  }
+  if(stage!=='home')$('back')?.onclick?.()
+ }
+ function guard(){
+  if(nav.state?.ds854||stage==='home')return;
+  try{nav.pushState({ds854:true},'')}catch{}
+ }
+ window.addEventListener('popstate',()=>{
+  if(nav.state?.ds854)return;
+  back();guard()
+ });
+ // Only one extra entry, regardless of the number of moves or screen changes.
+ new MutationObserver(guard).observe(setup,{childList:true,attributes:true,attributeFilter:['hidden']});
+ window.addEventListener('pageshow',guard);
+ document.addEventListener('click',()=>queueMicrotask(guard),true);
+}
+installAndroidBack();
+network();restoreAccount();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></html>
 
