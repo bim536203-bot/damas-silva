@@ -459,7 +459,22 @@ main:not(.ice) #board{background:var(--frame) center/100% 100%;aspect-ratio:1;pa
 /* The painted gold frame starts 82px into the 1536px poster. */
 #setup.expertIntro:not([hidden]){grid-template:minmax(0,1fr)/minmax(0,1fr)}
 #setup.expertIntro #expertPoster{width:min(100%,56dvh);height:min(110%,224vw);width:min(100cqw,56cqh);height:min(110cqh,224cqw);aspect-ratio:auto;place-self:center}
-</style><div id="mistLayer" hidden aria-hidden="true"><i></i><i></i><i></i></div>
+#setup.landing #pair span{position:absolute;inset:15% 13% 16% 25%;display:grid;place-items:center;padding:0 1% 1% 0;white-space:nowrap;color:#fff6da;font:italic 900 4.95cqw/1 Arial,sans-serif;text-shadow:0 .35cqw .6cqw #160000;-webkit-text-stroke:.075cqw;isolation:isolate}
+#setup.landing #pair span:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#750613,#320004 41%,#1b0000 76%,#300003);mask-image:linear-gradient(90deg,transparent,#000 6% 95%,transparent),linear-gradient(transparent,#000 15% 82%,transparent);mask-composite:intersect}
+#setup.friends865{height:100%;padding:6dvh 0 3dvh;overflow-y:auto}
+#setup #find865{display:flex;align-items:center;border:1.5px solid #efbf68;background:#280007cc;border-radius:15px;padding:0 14px;margin:16px 0 20px;gap:10px}
+#setup #find865 svg{width:24px;height:24px;stroke:#ffdb82;flex:none}
+#setup #find865 input{min-width:0;border:none;box-shadow:none;background:transparent;padding:15px 0;font-size:17px;text-align:left}
+#find865 input::placeholder{color:#ffe3b6}
+#setup.friends865 [hidden]{display:none!important}
+#setup #list865 .buddyRow{background:linear-gradient(#fff1b8,#f9ce78 50%,#e7a747 80%,#ffe09c);color:#340507;border:2px solid #ffdf8a;border-radius:16px;text-shadow:none}
+#setup #list865 .buddyRow b{color:#643706}
+#setup #list865 .friendState{color:#59412e;background:none;font-size:14px;padding:0}
+#setup #list865 .friendState.live{color:#145628}
+#setup.friend866 #profileBalance .missing866 svg{filter:brightness(0);opacity:.42}
+#setup.friend866 #profileBalance .missing866{min-height:min(150px,19dvh)}
+#setup.friend866 #callFriend{display:block;margin:clamp(18px,4dvh,40px) auto 0;width:100%;font:bold clamp(15px,4.8vw,21px) Arial;padding:17px 5px;text-align:center}
+#setup.friends865 #view867{flex:1;overflow-wrap:anywhere}#setup.friends865 .found #view867{color:#ffdf98;font-weight:bold}</style><div id="mistLayer" hidden aria-hidden="true"><i></i><i></i><i></i></div>
 <dialog id="settings" aria-labelledby="settingsTitle">
 <button id="closeSettings" aria-label="Fechar">×</button>
 <h2 id="settingsTitle">Configurações</h2>
@@ -1049,7 +1064,7 @@ const errors812={badname:'Confira o nome de exibição.',taken:'Esse nome de usu
 async function accountCall(op,data={}){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),18000);
  try{
- const r=await fetch(api+'/rest/v1/rpc/'+(op==='password'?'damas_password_v853':op==='login'?'damas_login_v852':op==='photo'?'damas_profile_v850':op==='wallet'?'damas_wallet_v813':'damas_account_v812'),{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},cache:'no-store',signal:ctrl.signal,body:JSON.stringify(op==='password'||op==='login'||op==='wallet'||op==='photo'?data:{op,...data})});
+ const r=await fetch(api+'/rest/v1/rpc/'+(op==='friend'?'damas_friends_v867':op==='password'?'damas_password_v853':op==='login'?'damas_login_v852':op==='photo'?'damas_profile_v850':op==='wallet'?'damas_wallet_v813':'damas_account_v812'),{method:'POST',headers:{apikey:pub,'Content-Type':'application/json'},cache:'no-store',signal:ctrl.signal,body:JSON.stringify(op==='friend'||op==='password'||op==='login'||op==='wallet'||op==='photo'?data:{op,...data})});
  if(!r.ok)throw Error();
  return await r.json()
  }finally{clearTimeout(timer)}
@@ -1065,7 +1080,7 @@ function useAccount(result){
  storage.setItem(sessionKey,result.ticket);
  storage.removeItem(guest?'dsGuest':keyProfile);
  stopAccount();accountTicket=result.ticket;
- me={name:visibleUser(result.name),id:result.id,photo:result.photo};connect()
+ me={name:visibleUser(result.name),id:result.id,photo:result.photo};connect();
 }
 async function restoreAccount(){
  const saved=accountTicket;if(!saved)return;
@@ -1073,13 +1088,13 @@ async function restoreAccount(){
  const data=await accountCall('resume',{ticket:saved});
  if(accountTicket!==saved)return;
  if(data.error){if(data.error==='expired'){profileStore().removeItem(sessionKey);accountTicket=''}return}
- if(stage==='home'){useAccount(data);home()}else if(!me){me={name:visibleUser(data.name),id:data.id,photo:data.photo};connect()}
+ if(stage==='home'){useAccount(data);home()}else if(!me){me={name:visibleUser(data.name),id:data.id,photo:data.photo};connect();}
  }catch{if(stage==='home')notice('Sem conexão para recuperar o perfil.')}
 }
 
-function profileBalance(b){
+function profileBalance(b,shadows=false){
  const box=$('profileBalance');if(!box)return;
- const card=(art,n,title)=>n?'<div>'+art+'<b>'+n+'</b>'+title+'</div>':'';
+ const card=(art,n,title)=>n?'<div>'+art+'<b>'+n+'</b>'+title+'</div>':shadows?'<div class="missing866" aria-label="Sem '+title+'">'+art+'</div>':'';
  box.innerHTML=validGems(b)?card(gemBlue,b.blue,b.blue===1?'Diamante':'Diamantes')+card(gemRed,b.red,b.red===1?'Pepita vermelha':'Pepitas vermelhas'):''
 }
 function profile(next){
@@ -1380,38 +1395,60 @@ function bindBuddy(c){
  })
 }
 function foundBuddy(c){
- $('result').innerHTML='<div class="found"><div class="buddyPic">'+avatar(c.face)+addButton(c)+'</div><span>'+safe(c.player)+'</span><b>✓</b></div>';bindBuddy(c)
+ $('result').innerHTML='<div class="found"><div class="buddyPic">'+avatar(c.face)+addButton(c)+'</div><button class="sub" id="view867">'+safe(c.player)+' ›</button></div>';bindBuddy(c);
+ $('view867').onclick=()=>{drop();friendProfile({id:c.id,name:c.player,photo:c.face})};
+ $('result').querySelector('.found').onclick=e=>{if(!e.target.closest('button'))$('view867').click()}
 }
-function pairMenu(){
- drop();stage='pair';setup.className='';
- header('Dois jogadores','<img class="pairCrown" src="crown-192.png" alt=""><button class="online" id="friendsBtn">'+icon('<circle cx="10" cy="10" r="5"/><path d="M1 25a9 9 0 0118 0ZM18 5a5 5 0 010 10m2 2q6 1 6 8h-4"/>')+' Amigos</button><button class="online" id="byId">'+icon('<circle cx="11" cy="11" r="8"/><path d="M17 17L26 26"/>')+' Pesquisar ID</button>');
- $('friendsBtn').onclick=()=>me?showFriends():profile(showFriends);
- $('byId').onclick=()=>{if(me)return searchPlayer();profile(searchPlayer);setup.insertAdjacentHTML('beforeend','<button id="local" class="sub">Jogar no mesmo aparelho</button>');$('local').onclick=()=>{stage='local';duo=true;step(1)}};
-}
-function showFriends(){
- stage='friends';connect();
- const list=Object.values(buddies()).map(f=>({...f,name:visibleUser(f.name)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
- header('Amigos',list.length?list.map(f=>'<button class="online buddyRow" id="friend'+f.id+'"><span class="buddyPic">'+avatar(f.photo)+'</span><span>'+safe(f.name)+'</span><span class="friendState" id="presence'+f.id+'">Off</span><b>›</b></button>').join(''):'<p>Adicione amigos pelo + na pesquisa de ID ou durante uma partida.</p>',pairMenu);
- watchFriends(list);syncFriends();
- for(const f of list)$('friend'+f.id).onclick=()=>askBuddy('Deseja jogar com '+f.name+'?',f.photo,()=>{searchPlayer(f.id)})
-}
+async function friendProfile(f){
+ watchFriends([]);stage='friendProfile';setup.className='friend866';
+ setup.innerHTML='<button class="back" id="back">‹ Voltar</button><section id="profileView"><h2>Perfil do jogador</h2><div id="portrait">'+avatar(f.photo)+'</div><h3 id="friendName">'+safe(f.name)+'</h3><div>ID '+safe(f.id)+'</div><div id="profileBalance" aria-live="polite">Consultando conquistas…</div><button class="online" id="callFriend">CHAMAR PARA O JOGO!!</button></section>';
+ const call=$('callFriend'),ticket=accountTicket;
+ $('back').onclick=showFriends;
+ call.onclick=()=>{if(stage!=='friendProfile'||call.disabled)return;call.disabled=true;if(!me){setup.className='';profile(()=>friendProfile(f));return}searchPlayer(String(f.id))};
+ const current=()=>stage==='friendProfile'&&ticket===accountTicket&&$('callFriend')===call;
+ try{
+  const data=f.balance||await accountCall('friend',{friend_id:String(f.id)});
+  if(!current())return;
+  if(!validGems(data))throw Error();
 
+  profileBalance(data,true)
+ }catch{if(current())$('profileBalance').textContent='Conquistas indisponíveis no momento.'}
+}
+function pairMenu(){drop();showFriends()}
+function showFriends(){searchPlayer()}
 function searchPlayer(autoId){
- watchFriends([]);stage='search';connect();
- header('Pesquisar ID','<label for="code">ID do jogador</label><input maxlength="6" inputmode="numeric" id="code" placeholder="000000"><div id="result" aria-live="polite"></div><button id="send" class="online" disabled>Enviar convite</button><button id="local" class="sub">Jogar no mesmo aparelho</button>',pairMenu);
+ stage='friends';connect();setup.className='friends865';
+ const list=Object.values(me?buddies():{}).map(f=>({...f,name:visibleUser(f.name)})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ const rows=list.length?list.map(f=>'<button class="online buddyRow" id="friend'+f.id+'"><span class="buddyPic">'+avatar(f.photo)+'</span><span>'+safe(f.name)+'</span><span class="friendState" id="presence'+f.id+'">Off</span><b>›</b></button>').join(''):'<p>Adicione amigos pelo + na pesquisa de ID ou durante uma partida.</p>';
+ setup.innerHTML='<button id="back" class="back">‹ Voltar</button><label id="find865">'+icon('<circle cx="11" cy="11" r="8"/><path d="M17 17L26 26"/>')+'<input id="code" maxlength="6" type="text" inputmode="numeric" autocomplete="off" aria-label="Pesquisar por ID" placeholder="Pesquisar por ID"></label><div id="result" aria-live="polite"></div><button id="send" class="online" hidden disabled>Enviar convite</button><div id="list865">'+rows+'</div><button id="local" class="sub">Jogar no mesmo aparelho</button>';
+ $('back').onclick=()=>{if($('code').value){$('code').value='';$('code').oninput();return}watchFriends([]);home()};
+ watchFriends(list);syncFriends();
+ for(const f of list)$('friend'+f.id).onclick=()=>friendProfile(f)
  $('local').onclick=()=>{drop();stage='local';duo=true;step(1)};
  $('code').oninput=()=>{
  drop();let id=$('code').value=$('code').value.replace(/\D/g,'').slice(0,6);
  $('send').disabled=true;$('result').textContent='';
- if(id.length!==6)return;
- if(id===me.id){$('result').textContent='Este é o seu ID.';return}
+ $('send').hidden=true;$('list865').hidden=id.length===6;
+ if(id.length!==6){stage='friends';watchFriends(list);syncFriends();return}
+ stage='search';watchFriends([]);
+ if(id===me?.id){$('result').textContent='Este é o seu ID.';return}
  $('result').textContent='Buscando jogador…';connect();
  const n=serial;
+ if(autoId!==id){
+  accountCall('friend',{friend_id:id}).then(data=>{
+   if(serial!==n||stage!=='search'||link?.player)return;
+   if(!validGems(data)){$('result').textContent='ID não encontrado.';return}
+   const known=me?buddies()[id]:null;
+   $('result').innerHTML='<button class="online buddyRow" id="view867">Ver conquistas · ID '+id+' ›</button>';
+   $('view867').onclick=()=>{drop();friendProfile({id,name:known?.name||'Jogador',photo:known?.photo,balance:data})}
+  }).catch(()=>{if(serial===n&&stage==='search'&&!link?.player)$('result').textContent='Não foi possível consultar o ID.'});
+  if(!me)return
+ }
  function find(tries){
  if(n!==serial||!$('code'))return;
- if(!peer?.open){if(tries)return setTimeout(()=>find(tries-1),400);$('result').textContent='Sem conexão. Confira a internet e digite o ID novamente.';return}
+ if(!peer?.open){if(tries)return setTimeout(()=>find(tries-1),400);if($('view867'))return;$('result').textContent='Sem conexão. Confira a internet e digite o ID novamente.';return}
  const c=link=peer.connect(prefix+id,{reliable:true,serialization:'json'});c.autoInvite=autoId===id;wire(c,true);
- setTimeout(()=>{if(link===c&&$('send')?.disabled&&stage==='search'){drop();$('result').textContent='Peça ao jogador para abrir o jogo e ficar no menu inicial. Confira o ID.'}},14000);
+ setTimeout(()=>{if(link===c&&$('send')?.disabled&&stage==='search'){drop();if(!autoId&&$('view867'))return;$('result').textContent='Peça ao jogador para abrir o jogo e ficar no menu inicial. Confira o ID.'}},14000);
  }find(30);
  };
  $('send').onclick=()=>{if(!link?.open||stage!=='search')return;
@@ -1422,7 +1459,7 @@ function searchPlayer(autoId){
 
 
 
- stage='waiting';send({kind:'invite',mode:'normal'});header('Convite enviado','<p>Aguardando '+safe(remote)+'…</p><button class="online" id="cancel">Cancelar</button>');$('cancel').onclick=home};
+ setup.className='';stage='waiting';send({kind:'invite',mode:'normal'});header('Convite enviado','<p>Aguardando '+safe(remote)+'…</p><button class="online" id="cancel">Cancelar</button>');$('cancel').onclick=home};
  if(autoId){$('code').value=autoId;$('code').oninput()}
 }
 function drop(){cancelDrag();clearUndo();if(resultBox.open)resultBox.close();
@@ -1491,9 +1528,9 @@ function wire(c,out){
  if(c.player&&c.faceKeys&&(d.kind==='faceKey'||d.kind==='face')){faceMessage(c,d);return}
  if(!out&&d.kind==='invite'&&who&&!invited){
  invited=true;
- if(link||!['home','search','friends','pair'].includes(stage)){c.send({kind:'busy'});return}
+ if(link||!['home','search','friends','pair','friendProfile'].includes(stage)){c.send({kind:'busy'});return}
  if(d.mode&&d.mode!=='normal'){c.send({kind:'no'});return}remote=who;link=c;stage='invited';
- dialog.innerHTML=($('pair')?.querySelector('svg').outerHTML||person)+'<h2>Convite para jogar</h2><p>'+safe(who)+' convidou você para jogar.</p><strong>ID '+c.peer.slice(prefix.length)+'</strong><button id="no">Recusar</button><button id="yes">Aceitar</button>';
+ dialog.innerHTML=($('pair')?.querySelector('svg')?.outerHTML||person)+'<h2>Convite para jogar</h2><p>'+safe(who)+' convidou você para jogar.</p><strong>ID '+c.peer.slice(prefix.length)+'</strong><button id="no">Recusar</button><button id="yes">Aceitar</button>';
  dialog.showModal();feedback();
  $('no').onclick=()=>{send({kind:'no'});link=null;dialog.close();home();setTimeout(()=>c.close(),800)};
  dialog.oncancel=e=>{e.preventDefault();$('no').click()};
@@ -1722,7 +1759,7 @@ function home(){
 
  drop();stage='home';setup.className='landing';
  version++;menuOpen(false);clearIce();main.hidden=true;setup.hidden=false;
- setup.innerHTML='<button class="row" id="robot" aria-label="Jogar"><span>Jogar</span></button><button class="row" id="pair" aria-label="Dois jogadores">'+icon('<circle cx="10" cy="10" r="5"/><path d="M1 25a9 9 0 0118 0ZM18 5a5 5 0 010 10m2 2q6 1 6 8h-4"/>')+'</button>';
+ setup.innerHTML='<button class="row" id="robot" aria-label="Jogar"><span>Jogar</span></button><button class="row" id="pair" aria-label="JOGAR COM AMIGO"><span>JOGAR COM AMIGO</span></button>';
  setup.insertAdjacentHTML('afterbegin','<button id="profile" aria-label="Meu perfil">'+avatar(me?.photo)+(me?'<div>'+safe(me.name)+'<span>ID '+me.id+'</span></div>':'')+'</button>');
  setup.insertAdjacentHTML('beforeend','<button id="gear" aria-label="Configurações"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.8 3-1.5 2.3.8 1.5 2 .6v3l-2.6.6-.9 1.9 1.2 2.1-2.9 2.5-2.1-1.3-1.7.6-.6 2H10l-.6-2.4-1.9-.8-2 1.2-2.8-2.8 1.3-2-.8-2L1 14v-4l2.4-.5.9-2-1.2-2 2.8-2.4L8 4.6l1.5-.5Z"/><circle cx="12" cy="12" r="4"/></svg></button>');
  setup.insertAdjacentHTML('beforeend',rewardBar());showWallet(ownGems(),true);syncWallet();pendingButton();
